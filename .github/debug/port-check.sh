@@ -13,11 +13,6 @@ src=leaf-server/src/minecraft/java
 [ -d "$src/.git" ] || src=$(dirname "$(find leaf-server/src/minecraft -maxdepth 3 -name .git | head -1)")
 echo "Source repo: $src"
 cd "$src"
-echo "=====QUERIES"
-grep -n -B3 -A25 'public void setAirSupply' net/minecraft/world/entity/Entity.java
-grep -rn 'ClientboundSetPassengersPacket(' --include=*.java . | head -40
-grep -n -B12 -A12 'ClientboundSetPassengersPacket(' net/minecraft/server/level/ServerEntity.java
-echo "=====END-QUERIES"
 summary=()
 for f in "${fork[@]}"; do
   p=/tmp/fork/$(basename "$f")
@@ -27,11 +22,11 @@ for f in "${fork[@]}"; do
   git mailinfo /tmp/msg /tmp/body < "$p" > /tmp/info
   an=$(sed -n 's/^Author: //p' /tmp/info); ae=$(sed -n 's/^Email: //p' /tmp/info)
   ad=$(sed -n 's/^Date: //p' /tmp/info); subj=$(sed -n 's/^Subject: //p' /tmp/info)
-  if patch -p1 --fuzz=3 --dry-run -s -f < /tmp/body >/dev/null 2>&1; then
-    patch -p1 --fuzz=3 -s -f --no-backup-if-mismatch < /tmp/body
+  if git apply -C1 --check /tmp/body >/dev/null 2>&1; then
+    git apply -C1 /tmp/body
     status=FUZZ
   else
-    patch -p1 --fuzz=3 -f --no-backup-if-mismatch < /tmp/body > /tmp/patchout 2>&1
+    git apply -C1 --reject /tmp/body > /tmp/patchout 2>&1
     status=FAIL
     echo "=====FAIL-DETAIL $name"
     cat /tmp/patchout
@@ -39,6 +34,11 @@ for f in "${fork[@]}"; do
       file=${rej%.rej}
       echo "-----REJ $rej"
       cat "$rej"
+      first=$(grep -m1 '^-' "$rej" | grep -v '^---' | cut -c2- )
+      if [ -n "$first" ] && [ -f "$file" ]; then
+        echo "-----SEARCH first removed line in $file"
+        grep -n -F -- "$(echo "$first" | sed 's/^ *//')" "$file" | head -5
+      fi
       grep -o '^@@ -[0-9]*,[0-9]*' "$rej" | while read -r _ hdr; do
         n=${hdr#-}; n=${n%,*}; m=${hdr#*,}
         echo "-----CURRENT $file lines $((n>40 ? n-40 : 1))-$((n+m+40))"
@@ -57,7 +57,7 @@ done
 cd - >/dev/null
 echo "=====SUMMARY"; printf '%s\n' "${summary[@]}"; echo "=====END-SUMMARY"
 
-./gradlew rebuildPatches --stacktrace --no-daemon > /tmp/rebuild.log 2>&1 || { grep -v '^\s*at ' /tmp/rebuild.log | tail -80; echo "REBUILD-FAILED"; }
+./gradlew rebuildMinecraftFeaturePatches --stacktrace --no-daemon > /tmp/rebuild.log 2>&1 || { grep -v '^\s*at ' /tmp/rebuild.log | tail -80; echo "REBUILD-FAILED"; }
 for f in "${fork[@]}"; do
   name=$(basename "$f")
   subj=$(sed -n 's/^Subject: \[PATCH\] //p' "/tmp/fork/$name" | head -1)
