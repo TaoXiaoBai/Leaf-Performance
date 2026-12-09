@@ -22,7 +22,7 @@ index f03fa06c0ba56f7f5e1e45bc1568a490751efde3..85d033f8b48cc83e31e5b54d626394b6
 -                                    double dist = xd * xd + zd * zd;
 -                                    if (dist <= radius * radius) {
 -                                        // CraftBukkit start
--                                        bukkitEntities.add((org.bukkit.entity.LivingEntity) entity.getBukkitEntity());
+-                                        bukkitEntities.add(entity.getBukkitEntity());
 +                                if (this.victims.containsKey(entity) || !entity.isAffectedByPotions()) {
 +                                    continue;
 +                                }
@@ -43,7 +43,7 @@ index f03fa06c0ba56f7f5e1e45bc1568a490751efde3..85d033f8b48cc83e31e5b54d626394b6
 +                                double dist = xd * xd + zd * zd;
 +                                if (dist <= radiusSqr) {
 +                                    // CraftBukkit start
-+                                    bukkitEntities.add((org.bukkit.entity.LivingEntity) entity.getBukkitEntity());
++                                    bukkitEntities.add(entity.getBukkitEntity());
 +                                }
                              }
                              org.bukkit.event.entity.AreaEffectCloudApplyEvent event = org.bukkit.craftbukkit.event.CraftEventFactory.callAreaEffectCloudApplyEvent(this, bukkitEntities);

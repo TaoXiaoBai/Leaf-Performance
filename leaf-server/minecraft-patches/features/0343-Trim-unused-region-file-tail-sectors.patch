@@ -75,8 +75,7 @@ index f564d0c9..ca69dd53 100644
      }
 +    // Leaf-Performance end - Paper PR #14209
  
--    public void clear(final ChunkPos pos) throws IOException {
-+    public synchronized void clear(final ChunkPos pos) throws IOException {
+     public synchronized void clear(final ChunkPos pos) throws IOException { // Paper - rewrite chunk system; synchronize header modification
          int offsetIndex = getOffsetIndex(pos);
          int offset = this.offsets.get(offsetIndex);
          if (offset != 0) {
@@ -102,8 +101,7 @@ index f564d0c9..ca69dd53 100644
      }
  
      @Override
--    public void close() throws IOException {
-+    public synchronized void close() throws IOException { // Leaf-Performance - Paper PR #14209
+     public synchronized void close() throws IOException { // Paper - rewrite chunk system; prevent closing the file during recalculation
          try {
              this.padToFullSector();
          } finally {

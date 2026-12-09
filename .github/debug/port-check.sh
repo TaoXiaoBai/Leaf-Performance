@@ -13,6 +13,11 @@ src=leaf-server/src/minecraft/java
 [ -d "$src/.git" ] || src=$(dirname "$(find leaf-server/src/minecraft -maxdepth 3 -name .git | head -1)")
 echo "Source repo: $src"
 cd "$src"
+echo "=====QUERIES"
+grep -n -B3 -A25 'public void setAirSupply' net/minecraft/world/entity/Entity.java
+grep -rn 'ClientboundSetPassengersPacket(' --include=*.java . | head -40
+grep -n -B12 -A12 'ClientboundSetPassengersPacket(' net/minecraft/server/level/ServerEntity.java
+echo "=====END-QUERIES"
 summary=()
 for f in "${fork[@]}"; do
   p=/tmp/fork/$(basename "$f")
@@ -52,7 +57,7 @@ done
 cd - >/dev/null
 echo "=====SUMMARY"; printf '%s\n' "${summary[@]}"; echo "=====END-SUMMARY"
 
-./gradlew rebuildPatches --stacktrace --no-daemon > /tmp/rebuild.log 2>&1 || { tail -50 /tmp/rebuild.log; echo "REBUILD-FAILED"; }
+./gradlew rebuildPatches --stacktrace --no-daemon > /tmp/rebuild.log 2>&1 || { grep -v '^\s*at ' /tmp/rebuild.log | tail -80; echo "REBUILD-FAILED"; }
 for f in "${fork[@]}"; do
   name=$(basename "$f")
   subj=$(sed -n 's/^Subject: \[PATCH\] //p' "/tmp/fork/$name" | head -1)
