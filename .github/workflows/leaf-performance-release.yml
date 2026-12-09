@@ -77,8 +77,8 @@ jobs:
       - name: Apply all patches
         run: ./gradlew applyAllPatches --stacktrace --no-daemon
 
-      - name: Build Paperclip JAR from source
-        run: ./gradlew leaf-server:createPaperclipJar --stacktrace --no-daemon
+      - name: Build Leafclip JAR from source
+        run: ./gradlew leaf-server:createLeafclipJar --stacktrace --no-daemon
 
       - name: Prepare branded release files and notes
         id: release_files
@@ -86,9 +86,9 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          jars=(leaf-server/build/libs/leaf-paperclip-*.jar)
+          jars=(leaf-server/build/libs/leaf-leafclip-*.jar)
           if (( ${#jars[@]} != 1 )); then
-            printf 'Expected exactly one Paperclip JAR, found %d\n' "${#jars[@]}" >&2
+            printf 'Expected exactly one Leafclip JAR, found %d\n' "${#jars[@]}" >&2
             printf '%s\n' "${jars[@]}" >&2
             exit 1
           fi
@@ -112,10 +112,10 @@ jobs:
 
           - Upstream Leaf base: \`${upstream_base}\`
           - Leaf-Performance fork commit: \`${fork_commit}\`
-          - Paperclip JAR: \`${jar_name}\`
+          - Leafclip JAR: \`${jar_name}\`
           - SHA-256: \`${checksum}\`
 
-          The Paperclip JAR was rebuilt from the tagged Leaf-Performance source by GitHub Actions using Zulu JDK 25.
+          The Leafclip JAR was rebuilt from the tagged Leaf-Performance source by GitHub Actions using Zulu JDK 25.
           EOF
 
           if [[ "$RELEASE_TAG" == "v26.2-lp.0" ]]; then

@@ -30,14 +30,14 @@ try {
     $env:BUILD_NUMBER = $BuildNumber.ToString([Globalization.CultureInfo]::InvariantCulture)
     $env:JAVA_HOME = $JavaHome
 
-    & $gradle 'leaf-server:createPaperclipJar' '--stacktrace' '--no-daemon'
+    & $gradle 'leaf-server:createLeafclipJar' '--stacktrace' '--no-daemon'
     if ($LASTEXITCODE -ne 0) {
-        throw "Paperclip build failed with exit code $LASTEXITCODE."
+        throw "Leafclip build failed with exit code $LASTEXITCODE."
     }
 
-    $artifact = Join-Path $repo "leaf-server\build\libs\leaf-paperclip-26.2.build.$BuildNumber-alpha.jar"
+    $artifact = Join-Path $repo "leaf-server\build\libs\leaf-leafclip-26.2.build.$BuildNumber-alpha.jar"
     if (-not (Test-Path -LiteralPath $artifact)) {
-        throw "Expected Paperclip artifact was not created: $artifact"
+        throw "Expected Leafclip artifact was not created: $artifact"
     }
 
     Get-Item -LiteralPath $artifact
