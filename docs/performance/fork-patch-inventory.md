@@ -71,3 +71,21 @@ Final validation on runtime/engineering tree `55838965` (runtime implementation 
 - Local ignored evidence: `run/final-apply.log`, `run/final-build.log`, `run/smoke-runner.log`, `run/brain-runner.log`, `run/spawner-runner.log`; generated worlds/libraries/jars/logs are not committed. Both 26.2 property guards also rejected mismatched version overrides before build.
 
 CMI/CMILib/AuraSkills compatibility remains **UNVERIFIED**; no artifacts were supplied. Normal player trade cycling, general shared-running-object accounting and exhaustive spawner/plugin configurations remain outside this targeted verification. No tag or release is created by this maintenance.
+
+## Profile-driven additions (2026-12-09)
+
+Baseline: fork `736be014` with `leaf-archived-patches/` removed, exact Paper `19ebc4a49b725b1ea813f95ac559a2ed3931ee4c`, Minecraft/API 26.2, Temurin 25.0.5.1. Candidates were picked from a JFR profile of a synthetic no-player load, not from source reading alone.
+
+| Full patch filename | Purpose / source | Decision | Verification |
+|---|---|---|---|
+| [0365-Reuse-poi-chunk-lookups-per-column-in-nearest-poi-search.patch](<../../leaf-server/minecraft-patches/features/0365-Reuse-poi-chunk-lookups-per-column-in-nearest-poi-search.patch>) | Fork-local. `PoiAccess.findNearestPoiRecords` resolved the PoiChunk through the chunk holder table once per visited section; keep it per column in a search-local array. No cross-tick state. | RETAIN | Independent static review: RETAIN, no defect. Profile: `PoiManager.getOrLoad` 3.41% of server-thread samples before, replaced by a 0.38% column lookup; whole search 6.98% -> 5.34%. Functional: 150 of 150 composters claimed by farmers on both builds. |
+| [0366-Skip-untouched-block-effect-collector.patch](<../../leaf-server/minecraft-patches/features/0366-Skip-untouched-block-effect-collector.patch>) | Fork-local, follows 0345. Skip `applyAndClear` when the collector was not advanced since its last completed flush; flag lives on the entity. | RETAIN | Independent static review: RETAIN; its re-entrancy note was addressed by also setting the flag after each `entityInside` callback. Profile: `applyAndClear` 2.55% -> 0, `applyEffectsFromBlocks` 6.18% -> 4.54%. Functional: fire and powder-snow kills, control survival and entity totals identical on both builds. |
+
+Load: flat world, 256x256 force-loaded, entity activation range disabled, 600 villagers with 150 composters and no beds, 1000 spread animals, 400 cows in a 12x12 pen, 500 husks, 600 four-hopper rings; 2486 entities. Metric: `tick sprint 4000` after a 2000-tick warm-up, server-thread CPU per tick. Two servers ran at the same time, one per core, cores swapped every round.
+
+| Comparison | Rounds | Server-thread CPU per tick | Sprint ms per tick |
+|---|---:|---:|---:|
+| fork baseline -> 0365 + 0366 (before the 0366 hardening line) | 8 | -2.4% (95% CI -6.8% to +2.2%), 6 of 8 rounds faster | -2.0% (95% CI -7.2% to +3.4%) |
+| upstream Leaf `bce6b4ee` -> same candidate build | 8 | -6.8% (95% CI -9.6% to -3.8%), 8 of 8 rounds faster | -7.5% (95% CI -10.0% to -4.9%) |
+
+Limits: 2-vCPU shared cloud VM, single synthetic load without players, run-to-run spread of several percent. The fork-baseline comparison does not exclude zero. Fork baseline against upstream was only measured unpaired (5 runs each, medians 14.69 vs 14.48 ms) and shows no difference. The hardened 0366 build was compiled, started and functionally compared, not re-benchmarked. The PowerShell regression harnesses under `scripts/regression` were not run. Plugin compatibility is UNVERIFIED.
