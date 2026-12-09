@@ -71,3 +71,7 @@ Final validation on runtime/engineering tree `55838965` (runtime implementation 
 - Local ignored evidence: `run/final-apply.log`, `run/final-build.log`, `run/smoke-runner.log`, `run/brain-runner.log`, `run/spawner-runner.log`; generated worlds/libraries/jars/logs are not committed. Both 26.2 property guards also rejected mismatched version overrides before build.
 
 CMI/CMILib/AuraSkills compatibility remains **UNVERIFIED**; no artifacts were supplied. Normal player trade cycling, general shared-running-object accounting and exhaustive spawner/plugin configurations remain outside this targeted verification. No tag or release is created by this maintenance.
+
+## Upstream sync to Leaf `d89aa98`
+
+`ver/26.2` now contains upstream Leaf `ver/26.2` `d89aa987` and Paper `e4d6dfd1`. The fork patch files are unchanged by the merge. The fork CI applied every patch and built the Leafclip jar on this tree. The runtime evidence above was recorded on Paper `19ebc4a4` and has not been repeated on `e4d6dfd1`.
