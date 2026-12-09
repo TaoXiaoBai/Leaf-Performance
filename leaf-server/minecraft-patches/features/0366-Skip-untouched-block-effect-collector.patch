@@ -1,0 +1,67 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tao Xiaobai <1599170798@qq.com>
+Date: Wed, 9 Dec 2026 13:29:12 +0000
+Subject: [PATCH] Skip untouched block effect collector
+
+Entities flush their inside-block effect collector every tick even when
+no block or fluid recorded anything. Track on the entity whether the
+collector was advanced since its last completed flush and skip the
+flush call otherwise. A completed flush leaves the collector empty, so
+the skipped call would have returned without doing anything.
+
+The flag is set before each advanceStep and again after each
+entityInside callback, so effects recorded after a callback re-entered
+the block effect pass for the same entity are still flushed.
+
+This avoids loading the collector and its effect list for entities
+that are not inside any effect block.
+
+diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
+index fedcd947506eb46ed850cf8ecbfc17cad2a2da22..b88e65f8311cef032db1b45513fcd27355e1eab3 100644
+--- a/net/minecraft/world/entity/Entity.java
++++ b/net/minecraft/world/entity/Entity.java
+@@ -359,6 +359,7 @@ public abstract class Entity
+     private final List<Entity.Movement> finalMovementsThisTick = new ObjectArrayList<>();
+     private final LongSet visitedBlocks = new LongOpenHashSet();
+     private final InsideBlockEffectApplier.StepBasedCollector insideEffectCollector = new InsideBlockEffectApplier.StepBasedCollector();
++    private boolean insideEffectCollectorUsed; // Leaf - Skip untouched block effect collector
+     private CustomData customData = CustomData.EMPTY;
+     // CraftBukkit start
+     public boolean persist = true;
+@@ -1565,7 +1566,13 @@ public abstract class Entity
+             boolean wasFreezing = this.isFreezing();
+             int previousRemainingFireTicks = this.getRemainingFireTicks();
+             this.checkInsideBlocks(movements, this.insideEffectCollector);
+-            this.insideEffectCollector.applyAndClear(this);
++            // Leaf start - Skip untouched block effect collector
++            // The collector is only written after advanceStep, and a completed applyAndClear leaves it empty.
++            if (this.insideEffectCollectorUsed) {
++                this.insideEffectCollector.applyAndClear(this);
++                this.insideEffectCollectorUsed = false;
++            }
++            // Leaf end - Skip untouched block effect collector
+             if (this.isInRain()) {
+                 this.clearFire();
+             }
+@@ -2025,8 +2032,10 @@ public abstract class Entity
+                         if (insideBlock) {
+                             try {
+                                 boolean isPrecise = movedFar || deflatedBoundingBoxAtTarget.intersects(blockIntersection);
++                                this.insideEffectCollectorUsed = true; // Leaf - Skip untouched block effect collector
+                                 effectCollector.advanceStep(iteration, blockIntersection); // Paper - track position inside effect was triggered on
+                                 state.entityInside(level, blockIntersection, this, effectCollector, isPrecise);
++                                this.insideEffectCollectorUsed = true; // Leaf - Skip untouched block effect collector - keep set if the callback re-entered
+                                 this.onInsideBlock(state);
+                             } catch (Throwable t) {
+                                 CrashReport report = CrashReport.forThrowable(t, "Colliding entity with block");
+@@ -2039,8 +2048,10 @@ public abstract class Entity
+                         }
+ 
+                         if (insideFluid) {
++                            this.insideEffectCollectorUsed = true; // Leaf - Skip untouched block effect collector
+                             effectCollector.advanceStep(iteration, blockIntersection); // Paper - track position inside effect was triggered on
+                             state.getFluidState().entityInside(level, blockIntersection, this, effectCollector);
++                            this.insideEffectCollectorUsed = true; // Leaf - Skip untouched block effect collector - keep set if the callback re-entered
+                         }
+ 
+                         if (debugEntityBlockIntersections) {

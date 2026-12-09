@@ -1,0 +1,89 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tao Xiaobai <1599170798@qq.com>
+Date: Wed, 9 Dec 2026 13:29:12 +0000
+Subject: [PATCH] Reuse poi chunk lookups per column in nearest-poi search
+
+The nearest-poi search visits sections breadth-first and resolved the
+owning PoiChunk through the chunk holder table once per section. Every
+section of a column maps to the same PoiChunk, so keep the chunk found
+for each column in a search-local array and only take the section from
+it afterwards.
+
+Results and iteration order are unchanged. Columns that are not loaded
+are not remembered, and a blocking load drops all remembered columns.
+The array lives only for one search.
+
+diff --git a/ca/spottedleaf/moonrise/patches/poi_lookup/PoiAccess.java b/ca/spottedleaf/moonrise/patches/poi_lookup/PoiAccess.java
+index ddf8c374dd8ecdbb73408021186ace62957c0d1d..4a2c5d435aea6583c1b00c498cfb833abb89cdec 100644
+--- a/ca/spottedleaf/moonrise/patches/poi_lookup/PoiAccess.java
++++ b/ca/spottedleaf/moonrise/patches/poi_lookup/PoiAccess.java
+@@ -421,6 +421,16 @@ public final class PoiAccess {
+         // Leaf end - Optimize PoiAccess visited section tracking
+         queue.enqueue(centerKey);
+ 
++        // Leaf start - Reuse poi chunk lookups per column in nearest-poi search
++        // Every section of a column resolves to the same PoiChunk, so look each column up once per search.
++        // Section Y is always inside [lowerY, upperY], which is the world's section range.
++        final int columnsX = upperX - lowerX + 1;
++        final long columnCount = (long)columnsX * (long)(upperZ - lowerZ + 1);
++        final ca.spottedleaf.moonrise.patches.chunk_system.level.poi.PoiChunk[] columnCache = columnCount <= 4096L
++            ? new ca.spottedleaf.moonrise.patches.chunk_system.level.poi.PoiChunk[(int)columnCount]
++            : null;
++        // Leaf end - Reuse poi chunk lookups per column in nearest-poi search
++
+         while (!queue.isEmpty()) {
+             final long key = queue.dequeueLong();
+             final int sectionX = CoordinateUtils.getChunkSectionX(key);
+@@ -527,7 +537,27 @@ public final class PoiAccess {
+             }
+             // Leaf end - Optimize PoiAccess visited section tracking
+ 
+-            final Optional<PoiSection> poiSectionOptional = load ? poiStorage.getOrLoad(key) : poiStorage.get(key);
++            // Leaf start - Reuse poi chunk lookups per column in nearest-poi search
++            final Optional<PoiSection> poiSectionOptional;
++            if (columnCache == null) {
++                poiSectionOptional = load ? poiStorage.getOrLoad(key) : poiStorage.get(key);
++            } else {
++                final int columnIndex = (sectionZ - lowerZ) * columnsX + (sectionX - lowerX);
++                ca.spottedleaf.moonrise.patches.chunk_system.level.poi.PoiChunk poiChunk = columnCache[columnIndex];
++                if (poiChunk == null) {
++                    poiChunk = poiStorage.leaf$getPoiChunkIfLoaded(sectionX, sectionZ);
++                    if (poiChunk == null && load) {
++                        poiChunk = poiStorage.leaf$loadPoiChunk(sectionX, sectionZ);
++                        // A blocking load may run chunk system tasks, so do not keep lookups made before it.
++                        java.util.Arrays.fill(columnCache, null);
++                    }
++                    if (poiChunk != null) {
++                        columnCache[columnIndex] = poiChunk;
++                    }
++                }
++                poiSectionOptional = poiChunk == null ? Optional.empty() : poiChunk.getSectionForVanilla(sectionY);
++            }
++            // Leaf end - Reuse poi chunk lookups per column in nearest-poi search
+ 
+             if (poiSectionOptional == null || !poiSectionOptional.isPresent()) {
+                 continue;
+diff --git a/net/minecraft/world/entity/ai/village/poi/PoiManager.java b/net/minecraft/world/entity/ai/village/poi/PoiManager.java
+index bfb995b4695847d2ea6e0c38069f633137ed458d..d7f00990dc2f4177c7e353e3120b16289231c5f5 100644
+--- a/net/minecraft/world/entity/ai/village/poi/PoiManager.java
++++ b/net/minecraft/world/entity/ai/village/poi/PoiManager.java
+@@ -80,6 +80,19 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
+         return ret == null ? Optional.empty() : ret.getSectionForVanilla(chunkY);
+     }
+ 
++    // Leaf start - Reuse poi chunk lookups per column in nearest-poi search
++    // Column-level halves of get(long) and getOrLoad(long): the same lookups, without the section step.
++    public final ca.spottedleaf.moonrise.patches.chunk_system.level.poi.@Nullable PoiChunk leaf$getPoiChunkIfLoaded(final int chunkX, final int chunkZ) {
++        ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this.world, chunkX, chunkZ, "Accessing poi chunk off-main");
++
++        return ((ca.spottedleaf.moonrise.patches.chunk_system.level.ChunkSystemServerLevel)this.world).moonrise$getChunkTaskScheduler().chunkHolderManager.getPoiChunkIfLoaded(chunkX, chunkZ, true);
++    }
++
++    public final ca.spottedleaf.moonrise.patches.chunk_system.level.poi.PoiChunk leaf$loadPoiChunk(final int chunkX, final int chunkZ) {
++        return ((ca.spottedleaf.moonrise.patches.chunk_system.level.ChunkSystemServerLevel)this.world).moonrise$getChunkTaskScheduler().chunkHolderManager.loadPoiChunk(chunkX, chunkZ);
++    }
++    // Leaf end - Reuse poi chunk lookups per column in nearest-poi search
++
+     @Override
+     public Optional<PoiSection> getOrLoad(final long pos) {
+         final int chunkX = ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkSectionX(pos);
