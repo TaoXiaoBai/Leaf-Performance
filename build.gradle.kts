@@ -9,6 +9,13 @@ plugins {
 val paperMavenPublicUrl = "https://repo.papermc.io/repository/maven-public/"
 val leafMavenPublicUrl = "https://maven.leafmc.one/snapshots/"
 
+// This Leaf-Performance branch (ver/26.3) builds Minecraft 26.3 only, including builds from release tags.
+for (property in listOf("mcVersion", "apiVersion")) {
+    require(providers.gradleProperty(property).orNull == "26.3") {
+        "Leaf-Performance ver/26.3 supports Minecraft 26.3 only; $property must be 26.3."
+    }
+}
+
 subprojects {
     apply(plugin = "java-library")
     apply(plugin = "maven-publish")
