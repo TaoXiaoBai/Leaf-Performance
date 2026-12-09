@@ -10,7 +10,7 @@ followed by a non-player pass, preserving priority and encounter order.
 License: GPL-3.0-only as part of the distributed Leaf server patch stack.
 
 diff --git a/net/minecraft/world/entity/ai/sensing/BreezeAttackEntitySensor.java b/net/minecraft/world/entity/ai/sensing/BreezeAttackEntitySensor.java
-index 4c035ed..996ad4c 100644
+index 4c035ed3eb4eb782e76953c0dca2aa30b8977807..996ad4c88823eea70a8858db1cb2fd46e866dc34 100644
 --- a/net/minecraft/world/entity/ai/sensing/BreezeAttackEntitySensor.java
 +++ b/net/minecraft/world/entity/ai/sensing/BreezeAttackEntitySensor.java
 @@ -2,11 +2,11 @@ package net.minecraft.world.entity.ai.sensing;
@@ -58,7 +58,7 @@ index 4c035ed..996ad4c 100644
      }
  }
 diff --git a/net/minecraft/world/entity/ai/sensing/WardenEntitySensor.java b/net/minecraft/world/entity/ai/sensing/WardenEntitySensor.java
-index 78a5d26..d6b8816 100644
+index 78a5d265067ffb14dd91af39317187b6b8cad903..d6b8816fd3236d91c4ad58f62255b48d6e5a7f33 100644
 --- a/net/minecraft/world/entity/ai/sensing/WardenEntitySensor.java
 +++ b/net/minecraft/world/entity/ai/sensing/WardenEntitySensor.java
 @@ -2,16 +2,14 @@ package net.minecraft.world.entity.ai.sensing;

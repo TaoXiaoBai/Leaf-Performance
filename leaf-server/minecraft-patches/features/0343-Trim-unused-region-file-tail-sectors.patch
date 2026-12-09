@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Leaf Performance experiments <noreply@localhost>
-Date: Thu, 12 Sep 2026 02:00:00 +0800
+Date: Sat, 12 Sep 2026 02:00:00 +0800
 Subject: [PATCH] Trim unused region file tail sectors
 
 Source: Paper PR #14209 by Mattia <mattiapearl@gmail.com>.
@@ -11,11 +11,12 @@ License: GPL-3.0-only under Paper contribution terms.
 After forcing writes, truncate sectors that became unused at the physical end
 of a region file. Coordinate flush and close with writes and retain interior
 holes for normal sector reuse.
+
 diff --git a/net/minecraft/world/level/chunk/storage/RegionBitmap.java b/net/minecraft/world/level/chunk/storage/RegionBitmap.java
-index d44fd9ee..0c8cc31e 100644
+index a6f9435a8e2a6c8cc05bd3873cb6fc0ec98973b8..47c752a1d8775875c35801449b0f74c25cd33d9c 100644
 --- a/net/minecraft/world/level/chunk/storage/RegionBitmap.java
 +++ b/net/minecraft/world/level/chunk/storage/RegionBitmap.java
-@@ -38,6 +38,11 @@ public class RegionBitmap {
+@@ -17,6 +17,11 @@ public class RegionBitmap {
          this.used.clear(position, position + size);
      }
  
@@ -27,9 +28,8 @@ index d44fd9ee..0c8cc31e 100644
      public int allocate(final int size) {
          int current = 0;
  
-
 diff --git a/net/minecraft/world/level/chunk/storage/RegionFile.java b/net/minecraft/world/level/chunk/storage/RegionFile.java
-index f564d0c9..ca69dd53 100644
+index be2cc2d741afed63e7aef7286012640c53fff344..a9763f48f88e52f1cfec8217e488cd953bde8ef7 100644
 --- a/net/minecraft/world/level/chunk/storage/RegionFile.java
 +++ b/net/minecraft/world/level/chunk/storage/RegionFile.java
 @@ -45,6 +45,7 @@ public class RegionFile implements AutoCloseable, ca.spottedleaf.moonrise.patche
@@ -38,17 +38,17 @@ index f564d0c9..ca69dd53 100644
      protected final RegionBitmap usedSectors = new RegionBitmap();
 +    private boolean needsTruncation; // Leaf-Performance - Paper PR #14209
  
-     // Paper start - Attempt to recalculate regionfile header if it is corrupt
-     private static long roundToSectors(long bytes) {
-@@ -527,6 +528,7 @@ public class RegionFile implements AutoCloseable, ca.spottedleaf.moonrise.patche
+     // Paper start - rewrite chunk system
+     // the header can only store sector counts up to this value, larger chunks must be stored externally
+@@ -550,6 +551,7 @@ public class RegionFile implements AutoCloseable, ca.spottedleaf.moonrise.patche
              }
-             // Paper end
+             // Paper end - rewrite chunk system
          }
 +        this.needsTruncation = this.file.size() > (long)this.usedSectors.getUsedSectorEnd() * SECTOR_BYTES; // Leaf-Performance - Paper PR #14209
      }
  
      public Path getPath() {
-@@ -773,11 +775,29 @@ public class RegionFile implements AutoCloseable, ca.spottedleaf.moonrise.patche
+@@ -760,10 +762,28 @@ public class RegionFile implements AutoCloseable, ca.spottedleaf.moonrise.patche
          return new DataOutputStream(this.version.wrap(new RegionFile.ChunkBuffer(pos)));
      }
  
@@ -66,21 +66,19 @@ index f564d0c9..ca69dd53 100644
 +            this.file.force(true);
 +        }
 +        this.needsTruncation = false;
-+    }
-+
+     }
+ 
 +    private void freeSectors(final int position, final int size) {
 +        final int previousEnd = this.usedSectors.getUsedSectorEnd();
 +        this.usedSectors.free(position, size);
 +        this.needsTruncation |= this.usedSectors.getUsedSectorEnd() < previousEnd;
-     }
++    }
 +    // Leaf-Performance end - Paper PR #14209
- 
--    public void clear(final ChunkPos pos) throws IOException {
-+    public synchronized void clear(final ChunkPos pos) throws IOException {
++
+     public synchronized void clear(final ChunkPos pos) throws IOException { // Paper - rewrite chunk system; synchronize header modification
          int offsetIndex = getOffsetIndex(pos);
          int offset = this.offsets.get(offsetIndex);
-         if (offset != 0) {
-@@ -785,7 +805,7 @@ public class RegionFile implements AutoCloseable, ca.spottedleaf.moonrise.patche
+@@ -772,7 +792,7 @@ public class RegionFile implements AutoCloseable, ca.spottedleaf.moonrise.patche
              this.timestamps.put(offsetIndex, getTimestamp());
              this.writeHeader();
              Files.deleteIfExists(this.getExternalChunkPath(pos));
@@ -89,7 +87,7 @@ index f564d0c9..ca69dd53 100644
          }
      }
  
-@@ -817,7 +837,7 @@ public class RegionFile implements AutoCloseable, ca.spottedleaf.moonrise.patche
+@@ -804,7 +824,7 @@ public class RegionFile implements AutoCloseable, ca.spottedleaf.moonrise.patche
          this.writeHeader();
          commitOp.run();
          if (sectorNumber != 0) {
@@ -98,13 +96,7 @@ index f564d0c9..ca69dd53 100644
          }
      }
  
-@@ -868,12 +888,12 @@ public class RegionFile implements AutoCloseable, ca.spottedleaf.moonrise.patche
-     }
- 
-     @Override
--    public void close() throws IOException {
-+    public synchronized void close() throws IOException { // Leaf-Performance - Paper PR #14209
-         try {
+@@ -855,7 +875,7 @@ public class RegionFile implements AutoCloseable, ca.spottedleaf.moonrise.patche
              this.padToFullSector();
          } finally {
              try {

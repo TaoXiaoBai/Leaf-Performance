@@ -11,13 +11,11 @@ Source: Paper PR #14173 by flennium, commit 947bb910.
 License: GPL-3.0; attribution retained per Paper contribution terms.
 Status: experimental; plugin compatibility audit deferred.
 
----
- 2 files changed
 diff --git a/net/minecraft/world/entity/vehicle/boat/AbstractBoat.java b/net/minecraft/world/entity/vehicle/boat/AbstractBoat.java
-index ad7b39f3..d67f6833 100644
+index be0fa44c33c6ea8c39e6dc5af0a4084ac8fd004f..3e5eb0648811f387ee5d25ff7e6d3c461c1c6883 100644
 --- a/net/minecraft/world/entity/vehicle/boat/AbstractBoat.java
 +++ b/net/minecraft/world/entity/vehicle/boat/AbstractBoat.java
-@@ -275,14 +275,21 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
+@@ -277,14 +277,21 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
          }
  
          // CraftBukkit start
@@ -44,12 +42,11 @@ index ad7b39f3..d67f6833 100644
          }
          this.lastLocation = vehicle.getLocation();
          // CraftBukkit end
-
 diff --git a/net/minecraft/world/entity/vehicle/minecart/AbstractMinecart.java b/net/minecraft/world/entity/vehicle/minecart/AbstractMinecart.java
-index 03e029e9..f2a76486 100644
+index 0d24e0f238a329120bc179aa866aa87ee548954e..90799488d5388e1d57a3893bda1d8bd1d60af211 100644
 --- a/net/minecraft/world/entity/vehicle/minecart/AbstractMinecart.java
 +++ b/net/minecraft/world/entity/vehicle/minecart/AbstractMinecart.java
-@@ -328,15 +328,22 @@ public abstract class AbstractMinecart extends VehicleEntity {
+@@ -329,15 +329,22 @@ public abstract class AbstractMinecart extends VehicleEntity {
          // this.handlePortal(); // CraftBukkit - handled in postTick
          this.behavior.tick();
          // CraftBukkit start

@@ -8,7 +8,6 @@ cloning the enum values array for every BegGoal item check.
 
 This is an independent Leaf-Performance optimization.
 
-
 diff --git a/net/minecraft/world/entity/ai/goal/BegGoal.java b/net/minecraft/world/entity/ai/goal/BegGoal.java
 index de09e4f4b1de208dd6e6f90e0271dc97dae75ab9..1c58ce04d527641c162844438b76ced109af8c3f 100644
 --- a/net/minecraft/world/entity/ai/goal/BegGoal.java

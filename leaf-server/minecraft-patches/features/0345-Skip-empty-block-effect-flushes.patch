@@ -12,7 +12,7 @@ Source inspiration: Lithium 26.1.x entity.collisions.block_effects,
 License: LGPL-3.0-only; independently adapted to current Leaf 26.2.
 
 diff --git a/net/minecraft/world/entity/InsideBlockEffectApplier.java b/net/minecraft/world/entity/InsideBlockEffectApplier.java
-index 149e2a1..55149ce 100644
+index 10f76d324fc4b528bcafb70f76a258b10b90f770..a464074bab84956d19fc70529b4599399b8b8995 100644
 --- a/net/minecraft/world/entity/InsideBlockEffectApplier.java
 +++ b/net/minecraft/world/entity/InsideBlockEffectApplier.java
 @@ -38,6 +38,7 @@ public interface InsideBlockEffectApplier {

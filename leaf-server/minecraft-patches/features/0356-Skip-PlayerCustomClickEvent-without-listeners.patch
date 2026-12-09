@@ -8,10 +8,10 @@ Avoid the Paper event object, Adventure key conversion, connection lookup and pa
 This is an independent Leaf-Performance optimization.
 
 diff --git a/net/minecraft/server/network/ServerCommonPacketListenerImpl.java b/net/minecraft/server/network/ServerCommonPacketListenerImpl.java
-index 1c0b616aa34e93e015267fc2415d00431ad494d7..9cce2d41ad06623aa6131999ab7628390bd022ba 100644
+index 2bdb335e0a83ff8f756d66ac3ede58479075262f..bcb0151f18bf6cf399610fc35d299c9caab22f97 100644
 --- a/net/minecraft/server/network/ServerCommonPacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerCommonPacketListenerImpl.java
-@@ -262,8 +262,10 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
+@@ -246,8 +246,10 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
          PacketUtils.ensureRunningOnSameThread(packet, this, this.server.packetProcessor());
          this.server.handleCustomClickAction(packet.id(), packet.payload());
          // Paper start - Implement click callbacks with custom click action

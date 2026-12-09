@@ -11,10 +11,10 @@ revision 701fb2e7636c6d634c76380c11232d27fd578dff.
 License: LGPL-3.0-only; independently adapted to current Leaf 26.2.
 
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 4182527..f1e7083 100644
+index e4c81d9bf355e5eb274e08f5635986954093a0bb..584163af547026820044ca8f488ea7c547161433 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -4967,7 +4967,14 @@ public abstract class Entity
+@@ -5128,7 +5128,14 @@ public abstract class Entity
      }
  
      public int countPlayerPassengers() {

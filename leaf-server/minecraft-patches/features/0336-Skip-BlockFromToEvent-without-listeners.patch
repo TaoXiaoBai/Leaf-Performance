@@ -10,28 +10,26 @@ and cancellation behavior remains unchanged.
 Source: Paper PR #14173 by flennium, commit 947bb910.
 License: GPL-3.0; attribution retained per Paper contribution terms.
 
----
- .../world/level/material/FlowingFluid.java | 24 ++++++++++++-------
- 1 file changed, 16 insertions(+), 8 deletions(-)
-
 diff --git a/net/minecraft/world/level/material/FlowingFluid.java b/net/minecraft/world/level/material/FlowingFluid.java
+index 7ebd7c33cac817f1258c26e96729c742de31e3da..c5bd5ff73ff4094a4306ef31b395e0a97c5627fc 100644
 --- a/net/minecraft/world/level/material/FlowingFluid.java
 +++ b/net/minecraft/world/level/material/FlowingFluid.java
-@@ -163,12 +163,16 @@ public abstract class FlowingFluid extends Fluid {
+@@ -162,13 +162,17 @@ public abstract class FlowingFluid extends Fluid {
                  if (belowFluid.canBeReplacedWith(level, belowPos, newBelowFluidType, Direction.DOWN)
                      && canHoldSpecificFluid(level, belowPos, belowState, newBelowFluidType)) {
                      // CraftBukkit start
 -                    org.bukkit.block.Block source = org.bukkit.craftbukkit.block.CraftBlock.at(level, pos);
 -                    org.bukkit.event.block.BlockFromToEvent event = new org.bukkit.event.block.BlockFromToEvent(source, org.bukkit.block.BlockFace.DOWN);
 -                    level.getCraftServer().getPluginManager().callEvent(event);
+-
+-                    if (event.isCancelled()) {
+-                        return;
 +                    // Leaf-Performance start - avoid event allocation when unused
 +                    if (org.bukkit.event.block.BlockFromToEvent.getHandlerList().getRegisteredListeners().length != 0) {
 +                        org.bukkit.block.Block source = org.bukkit.craftbukkit.block.CraftBlock.at(level, pos);
 +                        org.bukkit.event.block.BlockFromToEvent event = new org.bukkit.event.block.BlockFromToEvent(source, org.bukkit.block.BlockFace.DOWN);
 +                        level.getCraftServer().getPluginManager().callEvent(event);
- 
--                    if (event.isCancelled()) {
--                        return;
++
 +                        if (event.isCancelled()) {
 +                            return;
 +                        }
@@ -39,7 +37,8 @@ diff --git a/net/minecraft/world/level/material/FlowingFluid.java b/net/minecraf
 +                    // Leaf-Performance end - avoid event allocation when unused
                      // CraftBukkit end
                      this.spreadTo(level, belowPos, belowState, Direction.DOWN, newBelowFluid);
-@@ -202,12 +206,16 @@ public abstract class FlowingFluid extends Fluid {
+                     if (this.sourceNeighborCount(level, pos) >= 3) {
+@@ -201,13 +205,17 @@ public abstract class FlowingFluid extends Fluid {
                  final BlockState neighborState = level.getBlockStateIfLoaded(neighborPos); // Paper - Prevent chunk loading from fluid flowing
                  if (neighborState == null) continue; // Paper - Prevent chunk loading from fluid flowing
                  // CraftBukkit start
@@ -61,3 +60,4 @@ diff --git a/net/minecraft/world/level/material/FlowingFluid.java b/net/minecraf
 +                // Leaf-Performance end - avoid event allocation when unused
                  // CraftBukkit end
                  this.spreadTo(level, neighborPos, neighborState, spread, newNeighborFluid); // Paper - Prevent chunk loading from fluid flowing
+             }

@@ -11,10 +11,10 @@ Return before chunk-position and profiler work when thunder is disabled or impos
 Adapted from Gale PR #204 by Ömer (Nrleryxx), commit a17088ab. Gale patch/code license: GPL-3.0.
 
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 8ab5d05bd88acfa21bc0237e3556b441c5425dea..b1de0d35d723d075074443c816b0d552fd76e648 100644
+index b8ebf7dd316a737f5b96b9071676917a9170106c..a949fbf952c8aeea9d37a5cbca01b5d96d84e40d 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -1284,13 +1284,13 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -1291,13 +1291,13 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
      }
  
      public void tickThunder(final LevelChunk chunk) {

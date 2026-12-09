@@ -6,10 +6,10 @@ Subject: [PATCH] Skip attack-push wrappers without listeners
 Apply the raw push vector directly when no EntityKnockbackEvent listeners are registered. This avoids Bukkit entity wrappers, the event object, and up to two Bukkit Vector allocations while preserving the complete listener-present cancellation and mutation path.
 
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index f1e708371385c231048af33a8e3cae02ef648522..9c3af8297a5a0a3cd42d417a0cf72babde00620d 100644
+index 584163af547026820044ca8f488ea7c547161433..91d8f0cbba14d7f3a3e5eedc2e5b71b8402dcc53 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -2605,15 +2605,16 @@ public abstract class Entity
+@@ -2678,15 +2678,16 @@ public abstract class Entity
          // Paper end - Add EntityKnockbackByEntityEvent and EntityPushedByEntityAttackEvent
          if (Double.isFinite(xa) && Double.isFinite(ya) && Double.isFinite(za)) {
              // Paper start - Add EntityKnockbackByEntityEvent and EntityPushedByEntityAttackEvent

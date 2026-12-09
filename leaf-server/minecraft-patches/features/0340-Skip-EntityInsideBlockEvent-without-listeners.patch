@@ -13,26 +13,24 @@ License: GPL-3.0; attribution retained per Paper contribution terms.
 Decision: RETAIN - CHEAP WIN; trivial per-site logic with moderate patch
 surface, no whole-server percentage claimed.
 
----
- 25 files changed, 25 insertions(+), 25 deletions(-)
 diff --git a/net/minecraft/world/level/block/BaseFireBlock.java b/net/minecraft/world/level/block/BaseFireBlock.java
-index 108549a88185af83b0c2d41b8ce6db32159c8002..bdc82e2c858d4b9e23a85712f323dbc5cad2fd27 100644
+index f1ed2d07c1bf4a3a4a52000b261b9c1b41dbbb52..83b986f3ec464621aa4c5dc60fa3c861b2ac59ec 100644
 --- a/net/minecraft/world/level/block/BaseFireBlock.java
 +++ b/net/minecraft/world/level/block/BaseFireBlock.java
-@@ -136,7 +136,7 @@ public abstract class BaseFireBlock extends Block {
+@@ -133,7 +133,7 @@ public abstract class BaseFireBlock extends Block {
          final InsideBlockEffectApplier effectApplier,
          final boolean isPrecise
      ) {
 -        if (!new io.papermc.paper.event.entity.EntityInsideBlockEvent(entity.getBukkitEntity(), org.bukkit.craftbukkit.block.CraftBlock.at(level, pos)).callEvent()) { return; } // Paper - Add EntityInsideBlockEvent
 +        if (io.papermc.paper.event.entity.EntityInsideBlockEvent.getHandlerList().getRegisteredListeners().length != 0 && !new io.papermc.paper.event.entity.EntityInsideBlockEvent(entity.getBukkitEntity(), org.bukkit.craftbukkit.block.CraftBlock.at(level, pos)).callEvent()) { return; } // Paper - Add EntityInsideBlockEvent
+         final BlockPos savedPos = pos.immutable(); // Paper - track fire contact
          effectApplier.apply(InsideBlockEffectType.CLEAR_FREEZE);
          effectApplier.apply(InsideBlockEffectType.FIRE_IGNITE);
-         effectApplier.runAfter(InsideBlockEffectType.FIRE_IGNITE, e -> e.hurt(e.level().damageSources().inFire(), this.fireDamage));
 diff --git a/net/minecraft/world/level/block/BasePressurePlateBlock.java b/net/minecraft/world/level/block/BasePressurePlateBlock.java
-index f2d7c5fc0339a62c4fc56aa5871cd999e1136ca6..9ded4366fb2dacc85534ce734aa47aabde9f4e91 100644
+index f77e9bc43fbaa9286f921bbd775f7f2025772ea3..2e8cd1cd714d60f17a7f10be217031b7e6eab9c0 100644
 --- a/net/minecraft/world/level/block/BasePressurePlateBlock.java
 +++ b/net/minecraft/world/level/block/BasePressurePlateBlock.java
-@@ -90,7 +90,7 @@ public abstract class BasePressurePlateBlock extends Block {
+@@ -86,7 +86,7 @@ public abstract class BasePressurePlateBlock extends Block {
          final InsideBlockEffectApplier effectApplier,
          final boolean isPrecise
      ) {
@@ -42,10 +40,10 @@ index f2d7c5fc0339a62c4fc56aa5871cd999e1136ca6..9ded4366fb2dacc85534ce734aa47aab
              int signal = this.getSignalForState(state);
              if (signal == 0) {
 diff --git a/net/minecraft/world/level/block/BigDripleafBlock.java b/net/minecraft/world/level/block/BigDripleafBlock.java
-index 515a9e98e960ffde78e1b25a26d6f8c2f634def9..692964104129d96a3fb0fedf8c2308b21f0831de 100644
+index fd8829d645a398043e18e9c8cbe83c3d460e496b..9950f9a2d9319a75b9e1b71c0f98748695c6b06b 100644
 --- a/net/minecraft/world/level/block/BigDripleafBlock.java
 +++ b/net/minecraft/world/level/block/BigDripleafBlock.java
-@@ -195,7 +195,7 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Simp
+@@ -188,7 +188,7 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Simp
          final InsideBlockEffectApplier effectApplier,
          final boolean isPrecise
      ) {
@@ -55,10 +53,10 @@ index 515a9e98e960ffde78e1b25a26d6f8c2f634def9..692964104129d96a3fb0fedf8c2308b2
              if (state.getValue(TILT) == Tilt.NONE && canEntityTilt(pos, entity) && !level.hasNeighborSignal(pos)) {
                  // CraftBukkit start - tilt dripleaf
 diff --git a/net/minecraft/world/level/block/BubbleColumnBlock.java b/net/minecraft/world/level/block/BubbleColumnBlock.java
-index 25920f40864d4ae297c43c85b077ee4d0aac5f1d..e40d6606db13a17a62266ceb08f9b992caaad0db 100644
+index 71d9ccc0133f4feccba5b4d2a115ab5c54c03835..67dd2fdc1af01cc4b46f8a5aca391571b6096906 100644
 --- a/net/minecraft/world/level/block/BubbleColumnBlock.java
 +++ b/net/minecraft/world/level/block/BubbleColumnBlock.java
-@@ -58,7 +58,7 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
+@@ -51,7 +51,7 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
          final InsideBlockEffectApplier effectApplier,
          final boolean isPrecise
      ) {
@@ -68,10 +66,10 @@ index 25920f40864d4ae297c43c85b077ee4d0aac5f1d..e40d6606db13a17a62266ceb08f9b992
              BlockState stateAbove = level.getBlockState(pos.above());
              boolean nothingAbove = stateAbove.getCollisionShape(level, pos).isEmpty() && stateAbove.getFluidState().isEmpty();
 diff --git a/net/minecraft/world/level/block/ButtonBlock.java b/net/minecraft/world/level/block/ButtonBlock.java
-index 9c859b04519f78988e765a164cf39cd8a99447df..afb0136d9935b7a31b16692b5fd3de7db544d900 100644
+index 1337331c60fc15e227cf9a7a77785836d676f44e..b87da6177cd06a3c5bfb94dcfc099f42ef33ab68 100644
 --- a/net/minecraft/world/level/block/ButtonBlock.java
 +++ b/net/minecraft/world/level/block/ButtonBlock.java
-@@ -169,7 +169,7 @@ public class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock {
+@@ -153,7 +153,7 @@ public class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock {
          final InsideBlockEffectApplier effectApplier,
          final boolean isPrecise
      ) {
@@ -81,10 +79,10 @@ index 9c859b04519f78988e765a164cf39cd8a99447df..afb0136d9935b7a31b16692b5fd3de7d
              this.checkPressed(state, level, pos);
          }
 diff --git a/net/minecraft/world/level/block/CactusBlock.java b/net/minecraft/world/level/block/CactusBlock.java
-index dd4d113263ba74eb0f773d2188753567044ef522..c81c1724430b57f6858fc4902a037fd5487c72fd 100644
+index 85bf28f79251ba07c7d564f8ba7c022221a0540d..af598efbe6b75e26d3e270be275da08936dfe77f 100644
 --- a/net/minecraft/world/level/block/CactusBlock.java
 +++ b/net/minecraft/world/level/block/CactusBlock.java
-@@ -157,7 +157,7 @@ public class CactusBlock extends Block implements BonemealableBlock { // Purpur
+@@ -150,7 +150,7 @@ public class CactusBlock extends Block implements BonemealableBlock { // Purpur
          final InsideBlockEffectApplier effectApplier,
          final boolean isPrecise
      ) {
@@ -94,10 +92,10 @@ index dd4d113263ba74eb0f773d2188753567044ef522..c81c1724430b57f6858fc4902a037fd5
      }
  
 diff --git a/net/minecraft/world/level/block/CampfireBlock.java b/net/minecraft/world/level/block/CampfireBlock.java
-index 2f7c1e3fb63174cfa44422da9b0d9c49c8a22bc8..f606ad8cecc4844c76430f6a1db585af5344d32c 100644
+index cde4caa6b2068f33a60211756187842d279f1be8..6c2b25998d1e84c434ea334fd3f5df0a9fe44124 100644
 --- a/net/minecraft/world/level/block/CampfireBlock.java
 +++ b/net/minecraft/world/level/block/CampfireBlock.java
-@@ -121,7 +121,7 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
+@@ -117,7 +117,7 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
          final InsideBlockEffectApplier effectApplier,
          final boolean isPrecise
      ) {
@@ -107,10 +105,10 @@ index 2f7c1e3fb63174cfa44422da9b0d9c49c8a22bc8..f606ad8cecc4844c76430f6a1db585af
              entity.hurt(level.damageSources().campfire().eventBlockDamager(level, pos), this.fireDamage); // CraftBukkit
          }
 diff --git a/net/minecraft/world/level/block/CropBlock.java b/net/minecraft/world/level/block/CropBlock.java
-index 0dfb632b339b24564744b1f5c0d52d7fed66d265..fa229fb4e5a290cf5ddf08268f9abc8cf8ecdc7a 100644
+index 01b431daf0da01fa954f7ab1ac690fdffdc8cd25..aabe176a20b69bfeffba0eccb14f9ee58712b231 100644
 --- a/net/minecraft/world/level/block/CropBlock.java
 +++ b/net/minecraft/world/level/block/CropBlock.java
-@@ -176,7 +176,7 @@ public class CropBlock extends VegetationBlock implements BonemealableBlock {
+@@ -169,7 +169,7 @@ public class CropBlock extends VegetationBlock implements BonemealableBlock {
          final InsideBlockEffectApplier effectApplier,
          final boolean isPrecise
      ) {
@@ -120,10 +118,10 @@ index 0dfb632b339b24564744b1f5c0d52d7fed66d265..fa229fb4e5a290cf5ddf08268f9abc8c
              serverLevel.destroyBlock(pos, true, entity);
          }
 diff --git a/net/minecraft/world/level/block/DetectorRailBlock.java b/net/minecraft/world/level/block/DetectorRailBlock.java
-index 0caf401ef2e4f8646e429a476993ba06ee405445..1d6676d5aaa6df4f92f8d9fa01e186c9679154bd 100644
+index ca39006eb2e0d9a334beaded79079d8458e0836c..cfe77b4a195e3446e5b4be35cc3919b86f9ace0e 100644
 --- a/net/minecraft/world/level/block/DetectorRailBlock.java
 +++ b/net/minecraft/world/level/block/DetectorRailBlock.java
-@@ -62,7 +62,7 @@ public class DetectorRailBlock extends BaseRailBlock {
+@@ -55,7 +55,7 @@ public class DetectorRailBlock extends BaseRailBlock {
          final InsideBlockEffectApplier effectApplier,
          final boolean isPrecise
      ) {
@@ -133,10 +131,10 @@ index 0caf401ef2e4f8646e429a476993ba06ee405445..1d6676d5aaa6df4f92f8d9fa01e186c9
              if (!state.getValue(POWERED)) {
                  this.checkPressed(level, pos, state);
 diff --git a/net/minecraft/world/level/block/EndGatewayBlock.java b/net/minecraft/world/level/block/EndGatewayBlock.java
-index 67941c19d97a328dfce7eeecf52518349f27df81..39263b3a85f5186e3b75d1d4323a3e94c5bf76c4 100644
+index 4ac1da84017191eb0d415ff0a4ed934538da985d..fd40a280c8bf7ae8cbcb4717de134528e37fa599 100644
 --- a/net/minecraft/world/level/block/EndGatewayBlock.java
 +++ b/net/minecraft/world/level/block/EndGatewayBlock.java
-@@ -94,7 +94,7 @@ public class EndGatewayBlock extends BaseEntityBlock implements Portal {
+@@ -86,7 +86,7 @@ public class EndGatewayBlock extends BaseEntityBlock implements Portal {
          final InsideBlockEffectApplier effectApplier,
          final boolean isPrecise
      ) {
@@ -146,10 +144,10 @@ index 67941c19d97a328dfce7eeecf52518349f27df81..39263b3a85f5186e3b75d1d4323a3e94
              && !level.isClientSide()
              && level.getBlockEntity(pos) instanceof TheEndGatewayBlockEntity endGatewayBlockEntity
 diff --git a/net/minecraft/world/level/block/EndPortalBlock.java b/net/minecraft/world/level/block/EndPortalBlock.java
-index 2d48b70e18547330078e49c8f01f2f39b08d274c..e25c1542408f6db008595392d139ecf84ce82dec 100644
+index 23a3c9cd26666f909e5b512e276a2fcdcbc42c05..ec81cb260cc7d3e6ff17567523f43822f4d3afd1 100644
 --- a/net/minecraft/world/level/block/EndPortalBlock.java
 +++ b/net/minecraft/world/level/block/EndPortalBlock.java
-@@ -66,7 +66,7 @@ public class EndPortalBlock extends BaseEntityBlock implements Portal {
+@@ -59,7 +59,7 @@ public class EndPortalBlock extends BaseEntityBlock implements Portal {
          final InsideBlockEffectApplier effectApplier,
          final boolean isPrecise
      ) {
@@ -159,10 +157,10 @@ index 2d48b70e18547330078e49c8f01f2f39b08d274c..e25c1542408f6db008595392d139ecf8
              // CraftBukkit start - Entity in portal
              org.bukkit.event.entity.EntityPortalEnterEvent event = new org.bukkit.event.entity.EntityPortalEnterEvent(entity.getBukkitEntity(), org.bukkit.craftbukkit.util.CraftLocation.toBukkit(pos, level), org.bukkit.PortalType.ENDER); // Paper - add portal type
 diff --git a/net/minecraft/world/level/block/EyeblossomBlock.java b/net/minecraft/world/level/block/EyeblossomBlock.java
-index a2c0369e1abc45d57a5431dc224495a00bb82b5c..64de2aa3f79cba9e42f4a288a974d2b7df144a83 100644
+index 8e920d01ef669056751b021b7d0eb80c803078ee..285701231cb3583c45273cddb80d9f303f35a05b 100644
 --- a/net/minecraft/world/level/block/EyeblossomBlock.java
 +++ b/net/minecraft/world/level/block/EyeblossomBlock.java
-@@ -106,7 +106,7 @@ public class EyeblossomBlock extends FlowerBlock {
+@@ -94,7 +94,7 @@ public class EyeblossomBlock extends FlowerBlock {
          final InsideBlockEffectApplier effectApplier,
          final boolean isPrecise
      ) {
@@ -172,10 +170,10 @@ index a2c0369e1abc45d57a5431dc224495a00bb82b5c..64de2aa3f79cba9e42f4a288a974d2b7
              && level.getDifficulty() != Difficulty.PEACEFUL
              && entity instanceof Bee bee
 diff --git a/net/minecraft/world/level/block/FrogspawnBlock.java b/net/minecraft/world/level/block/FrogspawnBlock.java
-index 701a1c80e91dc5c0517819f3af55c1473979b039..7421236d484b599abb79a4bb4b7ace41d2fe9611 100644
+index c311e170a089748b06c4ebf8c580eefbf2b22da2..5e631d4088a5a4f78aa0edd3d0382537bc5314c0 100644
 --- a/net/minecraft/world/level/block/FrogspawnBlock.java
 +++ b/net/minecraft/world/level/block/FrogspawnBlock.java
-@@ -99,7 +99,7 @@ public class FrogspawnBlock extends Block {
+@@ -92,7 +92,7 @@ public class FrogspawnBlock extends Block {
          final InsideBlockEffectApplier effectApplier,
          final boolean isPrecise
      ) {
@@ -185,10 +183,10 @@ index 701a1c80e91dc5c0517819f3af55c1473979b039..7421236d484b599abb79a4bb4b7ace41
              this.destroyBlock(level, pos);
          }
 diff --git a/net/minecraft/world/level/block/HoneyBlock.java b/net/minecraft/world/level/block/HoneyBlock.java
-index 2e0dc3c38a700293ec3c199c3fdaa8dd5885e225..82310e2645b2b55ae0b1fabe8c24dc995933519d 100644
+index bea46ac07e1f316c2361bd5e91e941fe9bccc2e5..a3055c8b8ce3ba7dbbc5aeb7ea2eec74ec090288 100644
 --- a/net/minecraft/world/level/block/HoneyBlock.java
 +++ b/net/minecraft/world/level/block/HoneyBlock.java
-@@ -70,7 +70,7 @@ public class HoneyBlock extends HalfTransparentBlock {
+@@ -63,7 +63,7 @@ public class HoneyBlock extends HalfTransparentBlock {
          final InsideBlockEffectApplier effectApplier,
          final boolean isPrecise
      ) {
@@ -198,10 +196,10 @@ index 2e0dc3c38a700293ec3c199c3fdaa8dd5885e225..82310e2645b2b55ae0b1fabe8c24dc99
              this.maybeDoSlideAchievement(entity, pos);
              this.doSlideMovement(entity);
 diff --git a/net/minecraft/world/level/block/HopperBlock.java b/net/minecraft/world/level/block/HopperBlock.java
-index 7bf75794fcf9697b302123b18e967bbc99783053..f49738874865e05b4d3e44f5635dafc584fc3826 100644
+index 40df5fa44c3370078b9af4ca1224ba327cf9817d..7df952ccdc80be1299ca54b4f83a27e40d97539e 100644
 --- a/net/minecraft/world/level/block/HopperBlock.java
 +++ b/net/minecraft/world/level/block/HopperBlock.java
-@@ -179,7 +179,7 @@ public class HopperBlock extends BaseEntityBlock implements net.caffeinemc.mods.
+@@ -172,7 +172,7 @@ public class HopperBlock extends BaseEntityBlock implements net.caffeinemc.mods.
          final InsideBlockEffectApplier effectApplier,
          final boolean isPrecise
      ) {
@@ -211,10 +209,10 @@ index 7bf75794fcf9697b302123b18e967bbc99783053..f49738874865e05b4d3e44f5635dafc5
              HopperBlockEntity.entityInside(level, pos, state, entity, hopperBlockEntity);
          }
 diff --git a/net/minecraft/world/level/block/LavaCauldronBlock.java b/net/minecraft/world/level/block/LavaCauldronBlock.java
-index 3ce6f15ea0a197b8c7c87009b75fa77215eddcb7..0ddbd9f5781bf3bda07ad49fc57684aee426d59f 100644
+index b61841798d1add88b246027680d60443a98a3e6b..5168d1027c864cbc99bf91a74b56c15b11e258d8 100644
 --- a/net/minecraft/world/level/block/LavaCauldronBlock.java
 +++ b/net/minecraft/world/level/block/LavaCauldronBlock.java
-@@ -52,7 +52,7 @@ public class LavaCauldronBlock extends AbstractCauldronBlock {
+@@ -45,7 +45,7 @@ public class LavaCauldronBlock extends AbstractCauldronBlock {
          final InsideBlockEffectApplier effectApplier,
          final boolean isPrecise
      ) {
@@ -224,10 +222,10 @@ index 3ce6f15ea0a197b8c7c87009b75fa77215eddcb7..0ddbd9f5781bf3bda07ad49fc57684ae
          effectApplier.apply(InsideBlockEffectType.CLEAR_FREEZE);
          effectApplier.apply(InsideBlockEffectType.LAVA_IGNITE);
 diff --git a/net/minecraft/world/level/block/LayeredCauldronBlock.java b/net/minecraft/world/level/block/LayeredCauldronBlock.java
-index 49781ad04cbcc861f4e5fbf04a6213c43b4bb544..4a7f053c4bc67209a19726081eefc75ba3d72934 100644
+index 70bf318a5578cddda07d1d666e237f682c30735a..209bd1d7ad1671dab54c761291ca7ce484b6d4bc 100644
 --- a/net/minecraft/world/level/block/LayeredCauldronBlock.java
 +++ b/net/minecraft/world/level/block/LayeredCauldronBlock.java
-@@ -90,7 +90,7 @@ public class LayeredCauldronBlock extends AbstractCauldronBlock {
+@@ -74,7 +74,7 @@ public class LayeredCauldronBlock extends AbstractCauldronBlock {
          final InsideBlockEffectApplier effectApplier,
          final boolean isPrecise
      ) {
@@ -237,10 +235,10 @@ index 49781ad04cbcc861f4e5fbf04a6213c43b4bb544..4a7f053c4bc67209a19726081eefc75b
              BlockPos blockPos = pos.immutable();
              effectApplier.runBefore(InsideBlockEffectType.EXTINGUISH, e -> {
 diff --git a/net/minecraft/world/level/block/LilyPadBlock.java b/net/minecraft/world/level/block/LilyPadBlock.java
-index bb4a0214c6f0598185d44d2ea0f79aa3dde5d4c4..709a3a7ac5b9d987ec851be49447eca833cb1a2b 100644
+index 2992b26015d121b677d4adfef4c028dafdebb0cc..55af02603a59ef50caa92a6111e944ec3df34bf4 100644
 --- a/net/minecraft/world/level/block/LilyPadBlock.java
 +++ b/net/minecraft/world/level/block/LilyPadBlock.java
-@@ -39,7 +39,7 @@ public class LilyPadBlock extends VegetationBlock {
+@@ -32,7 +32,7 @@ public class LilyPadBlock extends VegetationBlock {
          final InsideBlockEffectApplier effectApplier,
          final boolean isPrecise
      ) {
@@ -250,10 +248,10 @@ index bb4a0214c6f0598185d44d2ea0f79aa3dde5d4c4..709a3a7ac5b9d987ec851be49447eca8
          if (level instanceof ServerLevel && entity instanceof AbstractBoat) {
              // CraftBukkit start
 diff --git a/net/minecraft/world/level/block/NetherPortalBlock.java b/net/minecraft/world/level/block/NetherPortalBlock.java
-index 0e07cdfebc7127e720ea4ff61324374e1589db91..e3911370d10b897dbb1291ef3a5cd9b69498438f 100644
+index 2082f98c8cb587af3c2c90f8739f30be4128b00b..b3d0a3ccd3b1a46b0ea75d03e01344a74246c4a1 100644
 --- a/net/minecraft/world/level/block/NetherPortalBlock.java
 +++ b/net/minecraft/world/level/block/NetherPortalBlock.java
-@@ -121,7 +121,7 @@ public class NetherPortalBlock extends Block implements Portal {
+@@ -114,7 +114,7 @@ public class NetherPortalBlock extends Block implements Portal {
          final InsideBlockEffectApplier effectApplier,
          final boolean isPrecise
      ) {
@@ -263,10 +261,10 @@ index 0e07cdfebc7127e720ea4ff61324374e1589db91..e3911370d10b897dbb1291ef3a5cd9b6
              // CraftBukkit start - Entity in portal
              org.bukkit.event.entity.EntityPortalEnterEvent event = new org.bukkit.event.entity.EntityPortalEnterEvent(entity.getBukkitEntity(), org.bukkit.craftbukkit.util.CraftLocation.toBukkit(pos, level), org.bukkit.PortalType.NETHER); // Paper - add portal type
 diff --git a/net/minecraft/world/level/block/PitcherCropBlock.java b/net/minecraft/world/level/block/PitcherCropBlock.java
-index 74d118ba1a96e1ce3eb0037aca7afdd2569ddb1f..f25e69a7dd06ef765c2c2ecefd23e44f86890699 100644
+index 946816dd8fc145eeb300f6b23a80821e533a05bd..06ea57b1b27a373cf7b2d38960c683d1dc6f5c3e 100644
 --- a/net/minecraft/world/level/block/PitcherCropBlock.java
 +++ b/net/minecraft/world/level/block/PitcherCropBlock.java
-@@ -125,7 +125,7 @@ public class PitcherCropBlock extends DoublePlantBlock implements BonemealableBl
+@@ -118,7 +118,7 @@ public class PitcherCropBlock extends DoublePlantBlock implements BonemealableBl
          final InsideBlockEffectApplier effectApplier,
          final boolean isPrecise
      ) {
@@ -276,10 +274,10 @@ index 74d118ba1a96e1ce3eb0037aca7afdd2569ddb1f..f25e69a7dd06ef765c2c2ecefd23e44f
              serverLevel.destroyBlock(pos, true, entity);
          }
 diff --git a/net/minecraft/world/level/block/PowderSnowBlock.java b/net/minecraft/world/level/block/PowderSnowBlock.java
-index 564376c2da94257db2c7251def664fb990f708b5..37e258e718e705e2d34cde98efdc3e0ee61212cd 100644
+index ecbf2f0e8313077657ca2a8067be88cda16d51a6..ab400feb93d6a294d4e616ed78175ac1a254805d 100644
 --- a/net/minecraft/world/level/block/PowderSnowBlock.java
 +++ b/net/minecraft/world/level/block/PowderSnowBlock.java
-@@ -68,7 +68,7 @@ public class PowderSnowBlock extends Block implements BucketPickup {
+@@ -62,7 +62,7 @@ public class PowderSnowBlock extends Block implements BucketPickup {
          final boolean isPrecise
      ) {
          // Paper start - Add EntityInsideBlockEvent
@@ -289,10 +287,10 @@ index 564376c2da94257db2c7251def664fb990f708b5..37e258e718e705e2d34cde98efdc3e0e
                  player.resendPossiblyDesyncedDataValues(java.util.List.of(net.minecraft.world.entity.Entity.DATA_TICKS_FROZEN), player); // prevent desync on cancelled event
              }
 diff --git a/net/minecraft/world/level/block/SweetBerryBushBlock.java b/net/minecraft/world/level/block/SweetBerryBushBlock.java
-index a7620f67e95eef30bed4dfbe19afbe1c995f694f..e2fb5b4c5ac58f42467d2ac6ef82b82b3a3ee2e9 100644
+index 3865af609541eb29056fb1eaa915840b60f83dcb..fed6551bcc9fac2ea4a29d45d19d58f826054861 100644
 --- a/net/minecraft/world/level/block/SweetBerryBushBlock.java
 +++ b/net/minecraft/world/level/block/SweetBerryBushBlock.java
-@@ -87,7 +87,7 @@ public class SweetBerryBushBlock extends VegetationBlock implements Bonemealable
+@@ -80,7 +80,7 @@ public class SweetBerryBushBlock extends VegetationBlock implements Bonemealable
          final InsideBlockEffectApplier effectApplier,
          final boolean isPrecise
      ) {
@@ -302,10 +300,10 @@ index a7620f67e95eef30bed4dfbe19afbe1c995f694f..e2fb5b4c5ac58f42467d2ac6ef82b82b
              entity.makeStuckInBlock(state, new Vec3(0.8F, 0.75, 0.8F));
              if (level instanceof ServerLevel serverLevel && state.getValue(AGE) != 0) {
 diff --git a/net/minecraft/world/level/block/TripWireBlock.java b/net/minecraft/world/level/block/TripWireBlock.java
-index 49510dc0ef82621953be8e485708872bd8b2b88b..5daa2539fecfb5d91f6e525de03f5c02e642993e 100644
+index 51c5b039e5c4da0273077fe405ab1c3c377ceb23..212c2a69632ffe142a2900a5b46472b195ed56db 100644
 --- a/net/minecraft/world/level/block/TripWireBlock.java
 +++ b/net/minecraft/world/level/block/TripWireBlock.java
-@@ -161,7 +161,7 @@ public class TripWireBlock extends Block {
+@@ -150,7 +150,7 @@ public class TripWireBlock extends Block {
          final boolean isPrecise
      ) {
          if (io.papermc.paper.configuration.GlobalConfiguration.get().blockUpdates.disableTripwireUpdates) return; // Paper - prevent tripwires from detecting collision
@@ -315,10 +313,10 @@ index 49510dc0ef82621953be8e485708872bd8b2b88b..5daa2539fecfb5d91f6e525de03f5c02
              if (!state.getValue(POWERED) && !level.getBlockTicks().hasScheduledTick(pos, this)) {
                  this.checkPressed(level, pos, List.of(entity));
 diff --git a/net/minecraft/world/level/block/WebBlock.java b/net/minecraft/world/level/block/WebBlock.java
-index cae80183c36b00c54b2f85c21fc7b5c02021a584..4a8c3e4de72509460c3de6203d7c897c861441e5 100644
+index b5e9b2e0737ff7b14b7e85c0fe8af99c672acf51..bb1ccf612f00a1c44fac2a67fe3d73c6652395ff 100644
 --- a/net/minecraft/world/level/block/WebBlock.java
 +++ b/net/minecraft/world/level/block/WebBlock.java
-@@ -32,7 +32,7 @@ public class WebBlock extends Block {
+@@ -24,7 +24,7 @@ public class WebBlock extends Block {
          final InsideBlockEffectApplier effectApplier,
          final boolean isPrecise
      ) {
@@ -328,10 +326,10 @@ index cae80183c36b00c54b2f85c21fc7b5c02021a584..4a8c3e4de72509460c3de6203d7c897c
          if (entity instanceof LivingEntity livingEntity && livingEntity.hasEffect(MobEffects.WEAVING)) {
              speedMultiplier = new Vec3(0.5, 0.25, 0.5);
 diff --git a/net/minecraft/world/level/block/WitherRoseBlock.java b/net/minecraft/world/level/block/WitherRoseBlock.java
-index 6c9d309bd087e6ebfb86f22b05fe5fd705af421f..75f82d9b74648bf6e89f742375513763647e1fab 100644
+index d662c99d5688c13e91739203a4eabf79425bb584..ce6092cce69218927df12b0f453655f2fdcede80 100644
 --- a/net/minecraft/world/level/block/WitherRoseBlock.java
 +++ b/net/minecraft/world/level/block/WitherRoseBlock.java
-@@ -72,7 +72,7 @@ public class WitherRoseBlock extends FlowerBlock {
+@@ -61,7 +61,7 @@ public class WitherRoseBlock extends FlowerBlock {
          final InsideBlockEffectApplier effectApplier,
          final boolean isPrecise
      ) {

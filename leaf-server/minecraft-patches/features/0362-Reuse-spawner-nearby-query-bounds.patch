@@ -9,15 +9,12 @@ Content-Transfer-Encoding: 8bit
 Lazily create the immutable nearby-entity AABB only when the configured cap is queried, then reuse it while the live spawn range is unchanged.
 
 Adapted from Gale PR #204 by Ömer (Nrleryxx), commit a17088ab. Gale patch/code license: GPL-3.0.
----
- net/minecraft/world/level/BaseSpawner.java | 8 +++++++-
- 1 file changed, 7 insertions(+), 1 deletion(-)
 
 diff --git a/net/minecraft/world/level/BaseSpawner.java b/net/minecraft/world/level/BaseSpawner.java
-index 92b0542..a9582ed 100644
+index 9f2b44a9e4759bb74b89ae5fb700f6fc47ed7d9f..033d3f9a3f486d84b5aac39aa1ec25f2576aa8b1 100644
 --- a/net/minecraft/world/level/BaseSpawner.java
 +++ b/net/minecraft/world/level/BaseSpawner.java
-@@ -136,6 +136,8 @@ public abstract class BaseSpawner {
+@@ -142,6 +142,8 @@ public abstract class BaseSpawner {
                  boolean delay = false;
                  RandomSource random = level.getRandom();
                  SpawnData nextSpawnData = this.getOrCreateNextSpawnData(level, random, pos);
@@ -26,7 +23,7 @@ index 92b0542..a9582ed 100644
  
                  for (int c = 0; c < this.spawnCount; c++) {
                      try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(this::toString, LOGGER)) {
-@@ -221,9 +223,13 @@ public abstract class BaseSpawner {
+@@ -227,9 +229,13 @@ public abstract class BaseSpawner {
                              }
  
                              if (!org.dreeam.leaf.config.modules.gameplay.SpawnerSettings.enabled || org.dreeam.leaf.config.modules.gameplay.SpawnerSettings.spawnerMaxNearbyCheck) { // Leaf - Spawner Configurations - Skip max nearby entity check if disabled
@@ -41,6 +38,3 @@ index 92b0542..a9582ed 100644
                                      EntitySelector.NO_SPECTATORS
                                  )
                                  .size();
--- 
-2.56.0.windows.1
-

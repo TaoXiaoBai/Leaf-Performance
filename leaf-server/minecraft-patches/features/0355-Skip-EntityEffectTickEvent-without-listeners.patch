@@ -8,44 +8,44 @@ Avoid constructing Bukkit entity/effect wrappers and the event when its handler 
 This is an independent Leaf-Performance optimization.
 
 diff --git a/net/minecraft/world/effect/HealOrHarmMobEffect.java b/net/minecraft/world/effect/HealOrHarmMobEffect.java
-index f5e89c81a4aae3cbbe85e0ebb0ac1adfc51f0de3..0e21abb1dada89eaeaeb66b408fef684b6e2c6aa 100644
+index 9afd06d4244672f2b9f830e163b0ce19387557f1..58645df1460d7d04e46fcc0df97dd9f6d2dbc97d 100644
 --- a/net/minecraft/world/effect/HealOrHarmMobEffect.java
 +++ b/net/minecraft/world/effect/HealOrHarmMobEffect.java
 @@ -33,7 +33,8 @@ class HealOrHarmMobEffect extends InstantaneousMobEffect {
          final int amplification,
          final double scale
      ) {
--        if (!new io.papermc.paper.event.entity.EntityEffectTickEvent(mob.getBukkitLivingEntity(), org.bukkit.craftbukkit.potion.CraftPotionEffectType.minecraftToBukkit(this), amplification).callEvent()) { return; } // Paper - Add EntityEffectTickEvent
+-        if (!new io.papermc.paper.event.entity.EntityEffectTickEvent(mob.getBukkitEntity(), org.bukkit.craftbukkit.potion.CraftPotionEffectType.minecraftToBukkit(this), amplification).callEvent()) { return; } // Paper - Add EntityEffectTickEvent
 +        if (io.papermc.paper.event.entity.EntityEffectTickEvent.getHandlerList().getRegisteredListeners().length != 0
-+            && !new io.papermc.paper.event.entity.EntityEffectTickEvent(mob.getBukkitLivingEntity(), org.bukkit.craftbukkit.potion.CraftPotionEffectType.minecraftToBukkit(this), amplification).callEvent()) { return; } // Paper - Add EntityEffectTickEvent
++            && !new io.papermc.paper.event.entity.EntityEffectTickEvent(mob.getBukkitEntity(), org.bukkit.craftbukkit.potion.CraftPotionEffectType.minecraftToBukkit(this), amplification).callEvent()) { return; } // Paper - Add EntityEffectTickEvent
          if (this.isHarm == mob.isInvertedHealAndHarm()) {
              int amount = (int)(scale * (4 << amplification) + 0.5);
              mob.heal(amount, org.bukkit.event.entity.EntityRegainHealthEvent.RegainReason.MAGIC); // CraftBukkit
 diff --git a/net/minecraft/world/effect/MobEffect.java b/net/minecraft/world/effect/MobEffect.java
-index 8bf77decc858ef64993cfdada4a6a9ddc9129830..83502efc5ee5f38d4518933167b8b2033d810d89 100644
+index fb7be3d8d10888c9adc98ec014ee4286d477138c..1fac180cca2018c7e031dad01e886e21473c34fd 100644
 --- a/net/minecraft/world/effect/MobEffect.java
 +++ b/net/minecraft/world/effect/MobEffect.java
 @@ -90,7 +90,8 @@ public class MobEffect implements FeatureElement {
          final int amplification,
          final double scale
      ) {
--        if (!new io.papermc.paper.event.entity.EntityEffectTickEvent(mob.getBukkitLivingEntity(), org.bukkit.craftbukkit.potion.CraftPotionEffectType.minecraftToBukkit(this), amplification).callEvent()) { return; } // Paper - Add EntityEffectTickEvent
+-        if (!new io.papermc.paper.event.entity.EntityEffectTickEvent(mob.getBukkitEntity(), org.bukkit.craftbukkit.potion.CraftPotionEffectType.minecraftToBukkit(this), amplification).callEvent()) { return; } // Paper - Add EntityEffectTickEvent
 +        if (io.papermc.paper.event.entity.EntityEffectTickEvent.getHandlerList().getRegisteredListeners().length != 0
-+            && !new io.papermc.paper.event.entity.EntityEffectTickEvent(mob.getBukkitLivingEntity(), org.bukkit.craftbukkit.potion.CraftPotionEffectType.minecraftToBukkit(this), amplification).callEvent()) { return; } // Paper - Add EntityEffectTickEvent
++            && !new io.papermc.paper.event.entity.EntityEffectTickEvent(mob.getBukkitEntity(), org.bukkit.craftbukkit.potion.CraftPotionEffectType.minecraftToBukkit(this), amplification).callEvent()) { return; } // Paper - Add EntityEffectTickEvent
          this.applyEffectTick(level, mob, amplification);
      }
  
 diff --git a/net/minecraft/world/effect/MobEffectInstance.java b/net/minecraft/world/effect/MobEffectInstance.java
-index 5dd64fb6e88629c7cc9f110842d1825365113b3b..c3b2e95c519edb1ce5a883aafe0d09396b5be6ae 100644
+index 8ed9dc186580b438da202a978ac883daca732a6e..1450c5b1e010e115f1c7d62010881c46c208c2e8 100644
 --- a/net/minecraft/world/effect/MobEffectInstance.java
 +++ b/net/minecraft/world/effect/MobEffectInstance.java
 @@ -228,7 +228,8 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
  
          int tickCount = this.isInfiniteDuration() ? target.tickCount : this.duration;
          if (this.effect.value().shouldApplyEffectTickThisTick(tickCount, this.amplifier)
--            && new io.papermc.paper.event.entity.EntityEffectTickEvent(target.getBukkitLivingEntity(), org.bukkit.craftbukkit.potion.CraftPotionEffectType.minecraftHolderToBukkit(this.effect), this.amplifier).callEvent() // Paper - Add EntityEffectTickEvent
+-            && new io.papermc.paper.event.entity.EntityEffectTickEvent(target.getBukkitEntity(), org.bukkit.craftbukkit.potion.CraftPotionEffectType.minecraftHolderToBukkit(this.effect), this.amplifier).callEvent() // Paper - Add EntityEffectTickEvent
 +            && (io.papermc.paper.event.entity.EntityEffectTickEvent.getHandlerList().getRegisteredListeners().length == 0
-+                || new io.papermc.paper.event.entity.EntityEffectTickEvent(target.getBukkitLivingEntity(), org.bukkit.craftbukkit.potion.CraftPotionEffectType.minecraftHolderToBukkit(this.effect), this.amplifier).callEvent()) // Paper - Add EntityEffectTickEvent
++                || new io.papermc.paper.event.entity.EntityEffectTickEvent(target.getBukkitEntity(), org.bukkit.craftbukkit.potion.CraftPotionEffectType.minecraftHolderToBukkit(this.effect), this.amplifier).callEvent()) // Paper - Add EntityEffectTickEvent
              && !this.effect.value().applyEffectTick(serverLevel, target, this.amplifier)) {
              return false;
          }

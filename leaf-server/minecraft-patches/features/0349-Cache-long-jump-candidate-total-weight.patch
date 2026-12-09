@@ -13,7 +13,7 @@ revision 701fb2e7636c6d634c76380c11232d27fd578dff.
 License: LGPL-3.0-only; independently adapted without its packed-list cache.
 
 diff --git a/net/minecraft/world/entity/ai/behavior/LongJumpToRandomPos.java b/net/minecraft/world/entity/ai/behavior/LongJumpToRandomPos.java
-index fe74037..8324d5c 100644
+index fe7403770b6c117cc2b9e5a3ab9f8554deed703c..8324d5c1bf8fe1e1596f61c240b129884dd1c183 100644
 --- a/net/minecraft/world/entity/ai/behavior/LongJumpToRandomPos.java
 +++ b/net/minecraft/world/entity/ai/behavior/LongJumpToRandomPos.java
 @@ -38,6 +38,7 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {

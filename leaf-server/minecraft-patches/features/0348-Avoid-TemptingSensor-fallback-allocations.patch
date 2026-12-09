@@ -13,7 +13,7 @@ Source inspiration: Lithium 26.1.x ai.sensor.replace_streams.tempting,
 License: LGPL-3.0-only; independently adapted to current Leaf 26.2.
 
 diff --git a/net/minecraft/world/entity/ai/sensing/TemptingSensor.java b/net/minecraft/world/entity/ai/sensing/TemptingSensor.java
-index fbb3ed2..5fb8492 100644
+index fbb3ed23f7cc9ca2e8af39258170ab73ceaa9610..5fb8492a3b6078dd274f3afdc48d278e93a96e11 100644
 --- a/net/minecraft/world/entity/ai/sensing/TemptingSensor.java
 +++ b/net/minecraft/world/entity/ai/sensing/TemptingSensor.java
 @@ -1,12 +1,9 @@

@@ -8,12 +8,11 @@ needed for an empty destination hopper's transfer cooldown.
 
 This is an independent Leaf-Performance optimization.
 
-
 diff --git a/net/minecraft/world/level/block/entity/HopperBlockEntity.java b/net/minecraft/world/level/block/entity/HopperBlockEntity.java
-index 688326b5b04ef33e00711c0130b171c5898e1d10..386cf204a8565e1d25211df390ee00b2089ba05c 100644
+index ed662a05a723c760f289599d86d234d60c9ca641..1bcc6284ed68b6bb982f98e543dd259e976613bb 100644
 --- a/net/minecraft/world/level/block/entity/HopperBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/HopperBlockEntity.java
-@@ -639,7 +639,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
+@@ -695,7 +695,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
          ItemStack current = container.getItem(slot);
          if (canPlaceItemInContainer(container, itemStack, slot, direction)) {
              boolean success = false;

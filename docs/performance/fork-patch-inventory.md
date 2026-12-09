@@ -71,3 +71,19 @@ Final validation on runtime/engineering tree `55838965` (runtime implementation 
 - Local ignored evidence: `run/final-apply.log`, `run/final-build.log`, `run/smoke-runner.log`, `run/brain-runner.log`, `run/spawner-runner.log`; generated worlds/libraries/jars/logs are not committed. Both 26.2 property guards also rejected mismatched version overrides before build.
 
 CMI/CMILib/AuraSkills compatibility remains **UNVERIFIED**; no artifacts were supplied. Normal player trade cycling, general shared-running-object accounting and exhaustive spawner/plugin configurations remain outside this targeted verification. No tag or release is created by this maintenance.
+
+## 26.3 port (`ver/26.3`)
+
+Base: upstream Leaf `ver/26.3` `dde98e9`, Paper `894b2e1e`, Minecraft/API 26.3. The fork patches keep their 26.2 filenames and sort after upstream's last 26.3 patch. They were regenerated against this base, so index lines and hunk offsets changed; behavior is unchanged except as listed here.
+
+| Full patch filename | 26.3 decision | Reason |
+|---|---|---|
+| `0340-Skip-EntityInsideBlockEvent-without-listeners.patch` | RETAIN, context only | Paper 26.3 added fire-contact tracking next to the BaseFireBlock call site. |
+| `0343-Trim-unused-region-file-tail-sectors.patch` | RETAIN, adapted | Paper 26.3 already synchronizes `RegionFile.clear` and `close`; the patch keeps those and only adds the synchronized truncating `flush`, `freeSectors`, and `close` calling `flush`. |
+| `0353-Avoid-streams-in-area-effect-cloud-targeting.patch` | RETAIN, adapted | `getBukkitEntity()` no longer needs the `LivingEntity` cast. |
+| `0354-Skip-air-change-event-without-listeners.patch` | REVERT on 26.3 | Paper 26.3 `Entity.setAirSupply` already skips the event when no listener is registered. |
+| `0355-Skip-EntityEffectTickEvent-without-listeners.patch` | RETAIN, adapted | Paper 26.3 call sites use `getBukkitEntity()` instead of `getBukkitLivingEntity()`. |
+| `0356-Reuse-passenger-update-packets.patch` | RETAIN, rewritten | Leaf 26.3 sends passenger packets with unfiltered `sendToTrackingPlayers`; one packet is still reused per change on both tracker paths. |
+| `0358-Lazily-create-formatted-objective-names.patch` | REVERT on 26.3 | Paper 26.3 `Objective` already creates the formatted name lazily. |
+
+Verification for this port: GitHub Actions applied all upstream and fork patches and ran `leaf-server:compileJava` successfully. No runtime smoke test, Brain/spawner regression harness, or plugin compatibility check has been run on 26.3 yet.
