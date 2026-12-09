@@ -51,7 +51,6 @@ Canonical patch directories (relative to the repository root):
 - `leaf-server/paper-patches/`: Paper server implementation changes.
 - `leaf-api/paper-patches/`: Paper API changes.
 
-`leaf-archived-patches/` is historical reference, not the current baseline.
 Read the actual applied source before editing. Applied sources are generated
 working copies, not a persistent deliverable: after an independent reviewer
 accepts the changes, persist them in top-level canonical patches and verify

@@ -6,7 +6,6 @@
     "paper-server/"
   ],
   "exclude": [
-    ".github/",
-    "leaf-archived-patches/"
+    ".github/"
   ]
 }
