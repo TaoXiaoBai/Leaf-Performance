@@ -1,0 +1,26 @@
+# Temporary: diagnose fork patches on ver/26.3. Remove after the port lands.
+name: Debug 26.3 port
+on:
+  push:
+    branches:
+      - debug/port-26.3
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: "25"
+          cache: gradle
+      - run: |
+          chmod +x gradlew
+          git config --global user.name "Leaf-Performance CI"
+          git config --global user.email "actions@users.noreply.github.com"
+      - run: bash .github/debug/port-check.sh
