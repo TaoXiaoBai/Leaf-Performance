@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tao Xiaobai <1599170798@qq.com>
+Date: Thu, 10 Dec 2026 17:26:04 +0000
+Subject: [PATCH] Process async paths before exposing their nodes
+
+With async pathfinding enabled, PathFinder returns an AsyncPath whose
+node list stays empty until the path is processed. AsyncPath's accessor
+overrides process first, but PathResult#getPoints read the node list
+field directly, so a plugin calling findPath(...).getPoints() right away
+received an empty list. Process the path there first.
+
+Do the same in getNextPoint: an unprocessed path is never reported as
+done, so a result that turns out empty threw instead of returning null
+as it does in synchronous mode.
+
+No change when async pathfinding is disabled.
+
+diff --git a/src/main/java/com/destroystokyo/paper/entity/PaperPathfinder.java b/src/main/java/com/destroystokyo/paper/entity/PaperPathfinder.java
+index efb22c6535f74273ae92418a787e509fd91a8131..e16e7b3a62fab25f357881a651d6b3466287d8d8 100644
+--- a/src/main/java/com/destroystokyo/paper/entity/PaperPathfinder.java
++++ b/src/main/java/com/destroystokyo/paper/entity/PaperPathfinder.java
+@@ -124,6 +124,7 @@ public class PaperPathfinder implements com.destroystokyo.paper.entity.Pathfinde
+ 
+         @Override
+         public List<Location> getPoints() {
++            if (this.path instanceof org.dreeam.leaf.async.path.AsyncPath asyncPath) asyncPath.process(); // Leaf - Process async paths before exposing their nodes - the node list is only filled once processed
+             List<Location> points = new ArrayList<>();
+             for (Node point : this.path.nodes) {
+                 points.add(CraftLocation.toBukkit(point, PaperPathfinder.this.entity.level()));
+@@ -139,6 +140,7 @@ public class PaperPathfinder implements com.destroystokyo.paper.entity.Pathfinde
+         @Nullable
+         @Override
+         public Location getNextPoint() {
++            if (this.path instanceof org.dreeam.leaf.async.path.AsyncPath asyncPath) asyncPath.process(); // Leaf - Process async paths before exposing their nodes - an unprocessed path is never reported as done, so an empty result would throw below instead of returning null
+             if (this.path.isDone()) {
+                 return null;
+             }

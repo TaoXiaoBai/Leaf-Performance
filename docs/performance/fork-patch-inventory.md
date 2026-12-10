@@ -46,6 +46,35 @@ Notes:
 - Expected cheap-work/allocation reductions are not measured whole-server improvements. Region truncation is specialized disk-space work. No broad plugin approval follows from zero-plugin smoke or old CI: CMI and other unavailable proprietary artifacts remain **UNVERIFIED**.
 - Historical CI14 is not rerun, upgraded, or represented as validation of the current task.
 
+## Async path API fix (2026-12-10)
+
+Baseline: fork `736be014`, exact Paper `19ebc4a49b725b1ea813f95ac559a2ed3931ee4c`, Minecraft/API 26.2, Temurin 25.0.5.1. This is a Paper server patch, not a Minecraft patch.
+
+| Full patch filename | Purpose / source | Decision | Verification |
+|---|---|---|---|
+| [0069-Process-async-paths-before-exposing-their-nodes.patch](<../../leaf-server/paper-patches/features/0069-Process-async-paths-before-exposing-their-nodes.patch>) | Fork-local fix. With `async-pathfinding` enabled, `PathResult#getPoints` read `Path.nodes` directly and returned an empty list for a path that had not been processed yet; `getNextPoint` could throw for an empty result instead of returning null. Process an `AsyncPath` first in both. No change when the feature is off. | RETAIN | Independent static review: RETAIN, no defect; its two wording notes were applied. Probe plugin below. `applyAllPatches`, compile and Paperclip build PASS on the final tree, SHA-256 `d2767766878173d0508fd8b3f38c7c4a2c21a0f2dc273d6b24ad659dd8f9bad5`. |
+
+**Attribution: Leaf-introduced** — `AsyncPath` fills `nodes` only in `complete()`, and its accessor overrides are what force processing; the Bukkit result class bypassed them with a field read.
+
+Probe: a plugin command calls `getPathfinder().findPath(location)` on each of 600 villagers and reads `getPoints()`, `getNextPoint()` and `getFinalPoint()` at once; run three times per server.
+
+| Build | `async-pathfinding` | Empty `getPoints()` of 600 | Points returned | Exceptions |
+|---|---|---|---|---:|
+| before | true | 314, 592, 583 | 2002, 7, 102 | 0 |
+| before | false | 0, 0, 0 | 4206, 4209, 4218 | 0 |
+| fix | true | 0, 0, 0 | 4206, 4172, 4179 | 0 |
+| fix | false | 0 (one run shown) | 4190 | 0 |
+
+Still open in async mode, found by the reviewer and confirmed in `PathNavigation`, not changed here:
+
+- `createPath` defers setting `reachRange` and resetting the stuck timeout to a callback that returns early unless the path is already the navigation's current path. In the plugin sequence `findPath` -> any processing accessor -> `moveTo`, that bookkeeping is skipped. This already applied to `getFinalPoint`; it now also applies to `getPoints`, which previously returned nothing useful instead.
+- `moveTo` with a path that is still unprocessed skips `trimPath()`, which has no other caller.
+- Calling these accessors from a non-server thread can run `AsyncPath.complete()` there. **Attribution: Unsupported usage** — uncertain; the API has no thread statement.
+
+`async-pathfinding` stays disabled by default. On the Round 4 entity load, one run each on two cores: 18.64 ms per tick off and 18.65 on, 150 of 150 farmers in both, no errors, so no gain was measured there; together with the open items above it does not meet the bar for a default.
+
+Plugin compatibility beyond this probe is UNVERIFIED.
+
 ## Current narrow maintenance
 
 Baseline: fork `0da3cc7a3e6c38ad401f037b714a6b9e45ee9f88`, already containing upstream Leaf `bce6b4ee64e3cef6931b8015d8c7857642f0d8b7`; exact Paper `19ebc4a49b725b1ea813f95ac559a2ed3931ee4c`, Minecraft/API 26.2, Java 25. No other Minecraft branch inspected or migrated. Existing `v26.2-lp.0` unchanged.
