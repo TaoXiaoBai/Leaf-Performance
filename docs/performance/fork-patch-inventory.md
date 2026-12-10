@@ -130,3 +130,7 @@ Side observation, not acted on: `MinecraftServer.tickMidTickTasks` uses `execute
 In-world parallelism was not started; it needs its own design and safety argument first.
 
 Final validation of the committed tree: `applyAllPatches` PASS, then separately `leaf-server:compileJava leaf-server:createPaperclipJar` PASS; Paperclip SHA-256 `951f53941b1e3ba95e5e972b99aad24f4d8581c43fda55faa9e3d2bda9c4f75b`. Zero-plugin start on the benchmark world, `tick sprint`, console `stop`, region I/O shutdown and process exit, with no `ERROR`/`FATAL` in the log.
+
+## Upstream sync to Leaf `d89aa98`
+
+`ver/26.2` now contains upstream Leaf `ver/26.2` `d89aa987` and Paper `e4d6dfd1`. The fork patch files are unchanged by the merge. The fork CI applied every patch and built the Leafclip jar on this tree. The runtime evidence above was recorded on Paper `19ebc4a4` and has not been repeated on `e4d6dfd1`.

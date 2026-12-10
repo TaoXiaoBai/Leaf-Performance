@@ -2,7 +2,7 @@
 
 Files named `leaf-performance-*.yml` are the CI/CD workflows owned by this fork:
 
-- `leaf-performance-ci.yml` builds and uploads a Paperclip artifact for `ver/26.2` pushes, pull requests, and manual runs.
+- `leaf-performance-ci.yml` builds and uploads a Leafclip artifact for `ver/26.2` pushes, pull requests, and manual runs.
 - `leaf-performance-upstream-watch.yml` reports new `Winds-Studio/Leaf` commits without changing fork branches.
 - `leaf-performance-release.yml` rebuilds tagged `v26.2-lp.*` source and publishes explicitly branded Leaf-Performance releases.
 

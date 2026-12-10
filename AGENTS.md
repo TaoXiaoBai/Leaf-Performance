@@ -3,13 +3,18 @@
 ## Project overview
 
 Leaf-Performance is an independent performance experiment fork of Leaf, using the
-traditional Paper/Leaf server architecture. Maintain **Minecraft 26.2 only**.
+traditional Paper/Leaf server architecture. Maintain **Minecraft 26.2 and 26.3**,
+one fork branch per version.
 
-- The only maintained fork branch is `TaoXiaoBai/Leaf-Performance ver/26.2`.
-- The only tracked Leaf upstream is `Winds-Studio/Leaf ver/26.2`.
-- Keep `mcVersion=26.2` and `apiVersion=26.2`. Never follow an upstream default
-  branch or migrate to another Minecraft version. If upstream 26.2 stops, retain
-  its last 26.2 baseline.
+- Maintained fork branches: `TaoXiaoBai/Leaf-Performance ver/26.2` and
+  `TaoXiaoBai/Leaf-Performance ver/26.3`.
+- Each fork branch tracks only the matching Leaf upstream branch:
+  `ver/26.2` tracks `Winds-Studio/Leaf ver/26.2`, and `ver/26.3` tracks
+  `Winds-Studio/Leaf ver/26.3`.
+- On each branch keep `mcVersion` and `apiVersion` equal to that branch's
+  version. Never follow an upstream default branch or migrate a branch to
+  another Minecraft version. If an upstream version branch stops, retain its
+  last baseline on the matching fork branch.
 - Keep cheap wins. Expensive complexity must earn its keep. No fixed percentage
   threshold is required for a local, demonstrably cheaper, equivalent change;
   do not add cross-tick caches, global indexes, concurrency, or complex state
@@ -43,7 +48,7 @@ explicitly requests otherwise.
 Within a user-authorized development task, agents may edit applied sources and
 create, modify, export, or rebuild the fork's own canonical patches. Do not
 modify an upstream repository. Updating upstream references requires explicit
-synchronization scope and must remain on Leaf `ver/26.2`.
+synchronization scope and must remain on the matching Leaf version branch.
 
 Canonical patch directories (relative to the repository root):
 
@@ -174,7 +179,7 @@ Before editing, inspect the relevant files and use `git status` when available.
 Do not assume existing changes were produced by an agent.
 
 Within a task explicitly authorizing commits and push, create focused commits
-and push normally to the fork's `ver/26.2`; verify remote HEAD and record the CI
+and push normally to the matching fork version branch; verify remote HEAD and record the CI
 run URL without continuously polling Actions. Never push to upstream. Preserve
 all unrelated user changes; do not overwrite, stage, discard, or revert them.
 Do not use destructive reset/clean, rewrite published history, force-push, or
