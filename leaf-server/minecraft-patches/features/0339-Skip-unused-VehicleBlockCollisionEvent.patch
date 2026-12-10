@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Leaf Performance experiments <noreply@localhost>
+Date: Sat, 12 Sep 2026 22:20:00 +0800
+Subject: [PATCH] Skip VehicleBlockCollisionEvent without listeners
+
+Avoid all Bukkit vehicle, block, and velocity wrapper work for horizontal
+vehicle collisions when no plugin listens to VehicleBlockCollisionEvent.
+Listener-present dispatch and event data remain unchanged.
+
+Based on Paper PR #14173 by flennium, commit 947bb910. This adaptation moves
+the dynamic listener check before the wrapper conversions instead of guarding
+only event construction.
+License: GPL-3.0; attribution retained per Paper contribution terms.
+Decision: RETAIN - CHEAP WIN / LOW MAINTENANCE.
+
+diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
+index 5522d2de3770961f4b295f2c3563c2945624d678..e4c81d9bf355e5eb274e08f5635986954093a0bb 100644
+--- a/net/minecraft/world/entity/Entity.java
++++ b/net/minecraft/world/entity/Entity.java
+@@ -1386,7 +1386,9 @@ public abstract class Entity
+                     this.restituteMovementAfterCollisions(effectState, xCollision, zCollision, movement);
+                 }
+                 // CraftBukkit start
+-                if (this.horizontalCollision && this.getBukkitEntity() instanceof org.bukkit.entity.Vehicle) {
++                if (this.horizontalCollision
++                    && org.bukkit.event.vehicle.VehicleBlockCollisionEvent.getHandlerList().getRegisteredListeners().length != 0
++                    && this.getBukkitEntity() instanceof org.bukkit.entity.Vehicle) { // Leaf-Performance - skip unused vehicle collision wrappers and event
+                     org.bukkit.entity.Vehicle vehicle = (org.bukkit.entity.Vehicle) this.getBukkitEntity();
+                     org.bukkit.block.Block block = this.level.getWorld().getBlockAt(Mth.floor(this.getX()), Mth.floor(this.getY()), Mth.floor(this.getZ()));
+ 

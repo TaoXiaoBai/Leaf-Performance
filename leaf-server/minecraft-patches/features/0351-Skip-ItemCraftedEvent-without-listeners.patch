@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Leaf Performance experiments <noreply@localhost>
+Date: Mon, 14 Sep 2026 08:02:24 +0800
+Subject: [PATCH] Skip ItemCraftedEvent without listeners
+
+Avoid creating Bukkit player/item wrappers and ItemCraftedEvent objects for result-slot takes when no listeners are registered. Listener checks remain dynamic and the listener-present dispatch path is unchanged.
+
+diff --git a/net/minecraft/world/inventory/ResultSlot.java b/net/minecraft/world/inventory/ResultSlot.java
+index fc0561f9b655759cffa041cf33886d82073d224a..9c29d10266bcadddd240e7cf98b202c85a734929 100644
+--- a/net/minecraft/world/inventory/ResultSlot.java
++++ b/net/minecraft/world/inventory/ResultSlot.java
+@@ -41,7 +41,7 @@ public class ResultSlot extends Slot {
+         this.removeCount += count;
+         this.checkTakeAchievements(picked);
+         // Paper start - add ItemCraftedEvent
+-        if (!picked.isEmpty()) {
++        if (!picked.isEmpty() && io.papermc.paper.event.inventory.ItemCraftedEvent.getHandlerList().getRegisteredListeners().length != 0) {
+             new io.papermc.paper.event.inventory.ItemCraftedEvent((org.bukkit.entity.Player) this.player.getBukkitEntity(), org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitCopy(picked)).callEvent();
+         }
+         // Paper end - add ItemCraftedEvent
+@@ -94,7 +94,7 @@ public class ResultSlot extends Slot {
+     @Override
+     public void onTake(final Player player, final ItemStack carried) {
+         // Paper start - add ItemCraftedEvent
+-        if (!carried.isEmpty()) {
++        if (!carried.isEmpty() && io.papermc.paper.event.inventory.ItemCraftedEvent.getHandlerList().getRegisteredListeners().length != 0) {
+             new io.papermc.paper.event.inventory.ItemCraftedEvent((org.bukkit.entity.Player) player.getBukkitEntity(), org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitCopy(carried)).callEvent();
+         }
+         // Paper end - add ItemCraftedEvent
