@@ -26,18 +26,18 @@ Leaf-Performance 是一个跟随 Leaf `ver/26.2` 分支、用于小型且易审�
 
 ## 构建
 
-Leaf-Performance 使用 JDK 25。构建 Paperclip JAR：
+Leaf-Performance 使用 JDK 25。构建 Leafclip JAR：
 
 ```bash
 ./gradlew applyAllPatches
-./gradlew leaf-server:createPaperclipJar
+./gradlew leaf-server:createLeafclipJar
 ```
 
 ## CI 与发行版
 
 本 Fork 使用自己维护的 GitHub Actions，不依赖 Leaf 官方 Blacksmith、下载 API 或 Maven 发布设施：
 
-- [Leaf-Performance CI](https://github.com/TaoXiaoBai/Leaf-Performance/actions/workflows/leaf-performance-ci.yml) 使用 Zulu JDK 25 应用补丁、重新构建 Paperclip JAR，并上传临时 workflow artifact。
+- [Leaf-Performance CI](https://github.com/TaoXiaoBai/Leaf-Performance/actions/workflows/leaf-performance-ci.yml) 使用 Zulu JDK 25 应用补丁、重新构建 Leafclip JAR，并上传临时 workflow artifact。
 - [Upstream Watch](https://github.com/TaoXiaoBai/Leaf-Performance/actions/workflows/leaf-performance-upstream-watch.yml) 报告 `Winds-Studio/Leaf` `ver/26.2` 的新提交，但不会自动 rebase 或推送本 Fork。
 - [Leaf-Performance Releases](https://github.com/TaoXiaoBai/Leaf-Performance/releases) 从 `v26.2-lp.*` tag 对应源码重新构建，附带来源信息与 SHA-256；它们仍是非官方实验构建。
 
