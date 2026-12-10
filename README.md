@@ -36,14 +36,14 @@ Leaf-Performance requires JDK 25.
 
 ```bash
 ./gradlew applyAllPatches
-./gradlew leaf-server:createPaperclipJar
+./gradlew leaf-server:createLeafclipJar
 ```
 
 ## CI and releases
 
 This fork uses its own GitHub Actions and does not depend on Leaf's official Blacksmith runners, download API, secrets, or Maven publication pipeline.
 
-- [Leaf-Performance CI](https://github.com/TaoXiaoBai/Leaf-Performance/actions/workflows/leaf-performance-ci.yml) applies patches, builds a Paperclip JAR on Zulu JDK 25, and uploads the JAR as a workflow artifact.
+- [Leaf-Performance CI](https://github.com/TaoXiaoBai/Leaf-Performance/actions/workflows/leaf-performance-ci.yml) applies patches, builds a Leafclip JAR on Zulu JDK 25, and uploads the JAR as a workflow artifact.
 - [Upstream Watch](https://github.com/TaoXiaoBai/Leaf-Performance/actions/workflows/leaf-performance-upstream-watch.yml) reports new `Winds-Studio/Leaf` `ver/26.2` commits without rebasing or pushing this fork.
 - [Leaf-Performance releases](https://github.com/TaoXiaoBai/Leaf-Performance/releases) are rebuilt from `v26.2-lp.*` tags and include source provenance plus a SHA-256 checksum.
 
