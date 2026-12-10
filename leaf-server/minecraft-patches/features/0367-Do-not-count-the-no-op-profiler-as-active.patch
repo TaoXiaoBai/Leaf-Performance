@@ -1,0 +1,53 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tao Xiaobai <1599170798@qq.com>
+Date: Thu, 10 Dec 2026 14:46:59 +0000
+Subject: [PATCH] Do not count the no-op profiler as active
+
+The tick loop wraps every tick in Profiler.use(createProfiler()). Unless
+/perf, the MONITOR_TICK_TIMES debug flag or Tracy is active, that
+profiler is InactiveProfiler.INSTANCE, but it still raised ACTIVE_COUNT,
+so every Profiler.get() during a tick took the thread-local lookup only
+to return the same no-op instance.
+
+Keep the thread-local registration, so nested use still throws, and only
+count profilers that are not the no-op instance. Profiler.get() returns
+the same object as before on every thread, except that a Tracy client
+loaded in the middle of a tick is picked up by the ticking thread at
+once instead of on the next tick, as it already was by every thread
+without a scope. Nothing in the server loads Tracy.
+
+diff --git a/net/minecraft/util/profiling/Profiler.java b/net/minecraft/util/profiling/Profiler.java
+index 3465382276faa5f2a96029e3fc168b23f5d514ae..065bee864e6f9b6b4352adeb3e24e73aceadabc2 100644
+--- a/net/minecraft/util/profiling/Profiler.java
++++ b/net/minecraft/util/profiling/Profiler.java
+@@ -25,7 +25,16 @@ public final class Profiler {
+ 
+         ProfilerFiller active = decorateFiller(filler);
+         ACTIVE.set(active);
+-        ACTIVE_COUNT.incrementAndGet();
++        // Leaf start - Do not count the no-op profiler as active
++        // The server installs a profiler every tick, and unless /perf, the MONITOR_TICK_TIMES debug flag
++        // or Tracy is active that is the no-op instance. Counting it made every Profiler.get() during a
++        // tick take the thread-local path only to return that same no-op instance. It stays in ACTIVE so
++        // nested use still throws. If Tracy were loaded in the middle of a tick, the ticking thread now
++        // switches to it at once, like every thread without a scope already did, instead of next tick.
++        if (active != InactiveProfiler.INSTANCE) {
++            ACTIVE_COUNT.incrementAndGet();
++        }
++        // Leaf end - Do not count the no-op profiler as active
+         active.startTick();
+     }
+ 
+@@ -36,7 +45,11 @@ public final class Profiler {
+         }
+ 
+         ACTIVE.remove();
+-        ACTIVE_COUNT.decrementAndGet();
++        // Leaf start - Do not count the no-op profiler as active
++        if (active != InactiveProfiler.INSTANCE) {
++            ACTIVE_COUNT.decrementAndGet();
++        }
++        // Leaf end - Do not count the no-op profiler as active
+         active.endTick();
+     }
+ 

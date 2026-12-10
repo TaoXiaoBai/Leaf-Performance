@@ -89,3 +89,44 @@ Load: flat world, 256x256 force-loaded, entity activation range disabled, 600 vi
 | upstream Leaf `bce6b4ee` -> same candidate build | 8 | -6.8% (95% CI -9.6% to -3.8%), 8 of 8 rounds faster | -7.5% (95% CI -10.0% to -4.9%) |
 
 Limits: 2-vCPU shared cloud VM, single synthetic load without players, run-to-run spread of several percent. The fork-baseline comparison does not exclude zero. Fork baseline against upstream was only measured unpaired (5 runs each, medians 14.69 vs 14.48 ms) and shows no difference. The hardened 0366 build was compiled, started and functionally compared, not re-benchmarked. The PowerShell regression harnesses under `scripts/regression` were not run. Plugin compatibility is UNVERIFIED.
+
+## Round 4: direction sweep and profiler lookup (2026-12-10)
+
+Baseline: fork `736be014` plus 0365 and 0366 above, exact Paper `19ebc4a49b725b1ea813f95ac559a2ed3931ee4c`, Minecraft/API 26.2, Temurin 25.0.5.1. Same kind of synthetic no-player load as the 2026-12-09 section, rebuilt from scratch (600 villagers with 150 composters, 1000 spread animals, 400 penned cows, 500 husks, 510 four-hopper rings; 2532 entities), so absolute numbers are not comparable with that section.
+
+| Full patch filename | Purpose / source | Decision | Verification |
+|---|---|---|---|
+| [0367-Do-not-count-the-no-op-profiler-as-active.patch](<../../leaf-server/minecraft-patches/features/0367-Do-not-count-the-no-op-profiler-as-active.patch>) | Fork-local. The tick loop installs a profiler every tick; when nothing records it is `InactiveProfiler.INSTANCE`, but it still raised `Profiler.ACTIVE_COUNT`, so each `Profiler.get()` during a tick did a thread-local lookup to return the same no-op instance. Only count profilers that are not the no-op instance; the thread-local registration and its nesting checks are unchanged. | RETAIN | Independent static review: RETAIN, no defect; its comment-wording notes were applied. Profile: `Profiler.get` 1.71% -> 0.07% of server-thread samples. `/perf start` produced a full profile dump on both builds. Paired benchmark below. |
+
+Known divergence, accepted by the reviewer: a Tracy client loaded in the middle of a tick is now picked up by the ticking thread at once instead of on the next tick, as every thread without a scope already did. Nothing in the server calls `TracyClient.load()`.
+
+Metric as in the previous section: `tick sprint 4000` after a 2000-tick warm-up, two servers at the same time, one per core, cores swapped every round.
+
+| Comparison | Rounds | Server-thread CPU per tick | Sprint ms per tick |
+|---|---:|---:|---:|
+| baseline -> baseline started with `-DLeaf.disable-vanilla-profiler=true` (existing switch, upper bound for this mechanism) | 6 | -3.6% (95% CI -5.4% to -2.0%), 6 of 6 rounds faster | -3.8% (95% CI -5.6% to -2.4%) |
+| baseline -> 0367 | 8 | -2.7% (95% CI -5.4% to +0.2%), 6 of 8 rounds faster | -2.7% (95% CI -5.7% to +0.4%) |
+
+Limits: 2-vCPU shared cloud VM, one synthetic load without players or plugins; the 0367 interval does not exclude zero. The benchmarked 0367 build differs from the committed patch only in comment text. JDK 25 JFR samples are attributed at safepoints, so small leaf-method percentages are indicative only. The PowerShell regression harnesses under `scripts/regression` were not run. Plugin compatibility is UNVERIFIED.
+
+### Direction sweep (no patch)
+
+Seven requested directions were checked against the applied source, the generated default config and the profile before writing code. Only the profiler lookup above produced a change.
+
+| Direction | Finding | Decision |
+|---|---|---|
+| Async pathfinding overflow spikes | Reject policy already resolves to `CALLER_RUNS` unless 12 or more cores and a queue under 512; with default sizing that is always `CALLER_RUNS`. | SKIP, already covered |
+| JVM and allocation | Vanilla profiler lookup: 0367. `-XX:+UseCompactObjectHeaders` comparison was started and stopped unfinished; no result. | 0367 RETAIN; flag test DEFER |
+| Bukkit event construction | 0.02% of server-thread samples with no listeners registered. Existing guards cover the hot sites. | SKIP, already covered |
+| Entity tick hot path | Pushing already uses Leaf's bounded query; POI and block-effect work is 0365 and 0366. Remaining time is spread over travel, goals and synced-data reads with no local equivalent change found. A health mirror field would be the invalidation model rejected in Round 3. | SKIP |
+| Network | Non-flush sending, packet bundling and useless-packet filters exist. Encode-once or serialized-chunk caches need a player/bot workload and a packet oracle that this environment does not have. | DEFER, unverifiable here |
+| Sleeping block entities / hoppers | Present (`performance.sleeping-block-entity`, `optimize-block-entities`, 0359). 2040 active hoppers cost about 3% of the server thread. | SKIP, already covered |
+| Chunk generation | C2ME density function compiler, structure future sequencing and biome cache are present. | SKIP, already covered |
+
+Several of these existing features are opt-in and ship disabled: `async-pathfinding`, `async-entity-tracker`, `density-function-compiler`, `dab`, `sleeping-block-entity`, `optimize-random-tick`, `faster-random-generator`, `cache-biome`, `reduce-packets.*`, `OptimizeNonFlushPacketSending`. Defaults were not changed.
+
+Side observation, not acted on: `MinecraftServer.tickMidTickTasks` uses `executed = executed || pwt$tickLevelMidTickTasks(world)`, which stops polling later worlds once one world ran a task, while the comment above it says all worlds are targeted. **Attribution: Unknown** — not compared against the Paper baseline at the pin.
+
+In-world parallelism was not started; it needs its own design and safety argument first.
+
+Final validation of the committed tree: `applyAllPatches` PASS, then separately `leaf-server:compileJava leaf-server:createPaperclipJar` PASS; Paperclip SHA-256 `951f53941b1e3ba95e5e972b99aad24f4d8581c43fda55faa9e3d2bda9c4f75b`. Zero-plugin start on the benchmark world, `tick sprint`, console `stop`, region I/O shutdown and process exit, with no `ERROR`/`FATAL` in the log.
