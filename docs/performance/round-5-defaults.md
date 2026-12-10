@@ -17,10 +17,10 @@ Two of the three are marked `@Experimental` upstream, and the annotation was lef
 | `performance.optimized-powered-rails` (false) | Keep | Replaces the propagation algorithm; update-order parity was not verified. |
 | `performance.reuse-random-ticking-blockpos` (false) | Keep | Hands a reused mutable position to random-tick code and listeners that may retain it. |
 | `performance.dab` | Keep | Throttles AI of mobs away from players by design. |
-| `performance.faster-random-generator` | Keep | Replaces the generator behind every seeded random source, and moves slime chunks unless the legacy option is also set. |
+| `performance.faster-random-generator` | Keep | Swaps the generator behind the server's random sources, and moves slime chunks unless the legacy option is also set. |
 | `network.OptimizeNonFlushPacketSending` (false) | Keep | Upstream documents it as incompatible with ProtocolLib. |
 | `optimize-mob-despawn`, `optimize-entity-activation`, `optimize-mob-spawning`, `optimize-waypoint`, `reduce-packets.*`, `async-entity-tracker`, `async-playerdata-save` | Keep | Their effect depends on connected players; nothing here could exercise them. Most are also `@Experimental`. |
-| `optimize-no-action-time.disable-light-check` | Keep | Removes a check, so behaviour changes. |
+| `optimize-no-action-time.disable-light-check` | Keep | Not examined; by its name it removes a check. |
 | `async-pathfinding` (false) | Keep | See the finding below. |
 | `parallel-world-ticking` | Keep | Plugins receive events from several threads. |
 
@@ -49,12 +49,12 @@ Seed 8675309, default world type, frozen with `tick freeze`; force-loaded 12x12 
 |---|---|---|---|
 | off vs off, default workers | identical | 8 chunks / 564 blocks differ | identical |
 | on vs on, default workers | identical | identical | identical |
-| off vs on, default workers | 28 chunks / 4132 blocks differ | same 8 chunks as the off pair | identical |
+| off vs on, default workers | 28 chunks / 4132 blocks differ | identical in one pair; in the other, the same 8 chunks as the off pair | identical |
 | off vs on, one chunk worker | 10 chunks / 1310 blocks differ | identical | identical |
 | off (default workers) vs off (one worker) | 38 chunks differ | not compared | not compared |
 | fresh config with this change vs explicit true | identical | identical | identical |
 
-Every difference is a decoration block: tree logs and leaves, leaf litter, flowers, stone-variant and ore blobs, dripstone clusters, a geode shell, nether fungi. No stone/air or stone/fluid difference occurred. The uncompiled path alone produced two different overworld results and two different nether results depending on run and worker count, and in each differing cluster the compiled result equals one of those uncompiled results. Of the 196 chunks per run that had stopped before the feature stage, all 196 matched in the one-worker pair, and 194 in each default-worker pair, the other two bordering the differing cluster. This supports identical terrain shaping, with decoration varying the way it already does between uncompiled runs; it is not a proof for every seed or for datapack worldgen.
+Every difference is a decoration block: tree logs and leaves, leaf litter, flowers, stone-variant and ore blobs, dripstone clusters, a geode shell, nether fungi. No stone/air or stone/fluid difference occurred. The uncompiled path alone produced two different overworld results and two different nether results depending on run and worker count, and in each differing cluster the compiled result equals one of those uncompiled results. Of the 196 chunks per run that had stopped before the feature stage, all 196 matched in the one-worker pair, and 194 in each default-worker pair. This supports identical terrain shaping, with decoration varying the way it already does between uncompiled runs; it is not a proof for every seed or for datapack worldgen.
 
 Cost: whole-process CPU for start-up plus this generation, two runs each on swapped cores: 74.2 s and 71.8 s uncompiled, 70.5 s and 70.2 s compiled. Compilation logged 0.44 s at start-up.
 
