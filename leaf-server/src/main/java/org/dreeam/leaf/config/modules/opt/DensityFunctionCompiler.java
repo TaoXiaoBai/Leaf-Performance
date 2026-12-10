@@ -13,7 +13,7 @@ public class DensityFunctionCompiler extends ConfigModule {
 
     @HotReloadUnsupported
     @Experimental
-    public static boolean enabled = false;
+    public static boolean enabled = true;
     private static boolean densityFunctionCompilerInitialized;
 
     @Override
